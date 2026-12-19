@@ -61,14 +61,8 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 </style>
 </head>
 <body>
-
-<div class="topbar">
-<button class="menuBtn" onclick="openMenu()">☰ MENU</button>
-<b id="brandTop">ONE CHAYE</b>
-<small id="topUser" style="background:#FF6B00;padding:4px 8px;border-radius:20px;font-size:11px">Guest</small>
-</div>
+<div class="topbar"><button class="menuBtn" onclick="openMenu()">☰ MENU</button><b id="brandTop">ONE CHAYE</b><small id="topUser" style="background:#FF6B00;padding:4px 8px;border-radius:20px;font-size:11px">Guest</small></div>
 <div class="notice"><span id="noticeTxt">📢 ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026 ☕</span></div>
-
 <div class="wrap">
 <div id="authBox" class="card">
 <div class="center"><div class="logo" id="brandLogo">☕</div><h2 id="brandNameH">One Chaye</h2><p class="small">Signup / Login karke apna Stamp Card banao</p></div>
@@ -77,89 +71,25 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 <div id="otpForm" class="hidden"><p class="small" id="otpInfo"></p><input id="otpIn" placeholder="4 ank OTP dalo" maxlength="4" type="tel"><button class="btn" onclick="verifyOTP()">VERIFY & SIGNUP</button></div>
 <div id="forgotForm" class="hidden"><input id="fMob" placeholder="Mobile Number" maxlength="10" type="tel"><input id="fPass" placeholder="Naya Password" type="password"><button class="btn" onclick="doReset()">RESET PASSWORD</button><p class="small"><span class="link" onclick="showForm('login')">Wapas Login pe jao</span></p></div>
 </div>
-
 <div id="page-home">
-<div class="card center"><div class="logo" id="brandLogo2">☕</div><h2 id="brandNameH2">ONE CHAYE</h2><p class="small" id="brandTag">Ek Chaye, Ek Stamp, Ek Free Chai • Nagpur</p>
-<p style="margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b id="homeName">Guest</b> • <span id="homeId" style="color:#FF6B00">ONE -----</span></p>
-<p class="small" id="homeProgress">Login karo, stamp dekho</p><button class="btn" onclick="openMenu()">📋 FULL MENU DEKHO</button></div>
-
+<div class="card center"><div class="logo" id="brandLogo2">☕</div><h2 id="brandNameH2">ONE CHAYE</h2><p class="small" id="brandTag">Ek Chaye, Ek Stamp, Ek Free Chai • Nagpur</p><p style="margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b id="homeName">Guest</b> • <span id="homeId" style="color:#FF6B00">ONE -----</span></p><p class="small" id="homeProgress">Login karo, stamp dekho</p><button class="btn" onclick="openMenu()">📋 FULL MENU DEKHO</button></div>
 <div class="card"><h3>🎁 Rewards</h3><div id="rewardCardsHome"></div></div>
-
-<div class="card"><h3>🏆 STAMP CARD</h3><p class="small" id="homeStampInfo" style="text-align:left">Total Stamp: 0</p><div class="stamps" id="homeStamps"></div>
-<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="homeCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
-</div>
-
+<div class="card"><h3>🏆 STAMP CARD</h3><p class="small" id="homeStampInfo" style="text-align:left">Total Stamp: 0</p><div class="stamps" id="homeStamps"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="homeCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div>
 <div class="card"><h3>🔗 Follow & Review</h3><div class="follow"><a id="linkInsta" href="https://www.instagram.com/mohd_sahazad_official" target="_blank">📸<br>Instagram</a><a id="linkWa" href="https://wa.me/916260483922" target="_blank">💬<br>WhatsApp<br><small id="waTxt">6260483922</small></a></div><a id="linkGoogle" href="https://www.google.com/maps/search/One+Chaye+Nagpur" target="_blank" style="display:block;text-align:center;background:#FF6B00;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:10px;font-weight:800">⭐ Google pe Review Do - WAITING</a></div>
 </div>
-
-<div id="page-stamps" class="hidden"><div class="card"><h3>📅 Pure Year - Stamp Card</h3><p class="small" style="text-align:left" id="stampPageInfo">Total: 0</p><div id="yearBox"></div>
-<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="stampCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
-</div></div>
-
-<div id="page-scanner" class="hidden"><div class="card"><h3>📷 Scan QR</h3>
-<div class="qrBox"><h3>💰 Payment QR - UPI</h3><img id="payQR" src=""><p class="small">Pehle paisa dalo, fir Payment App kholo.<br>Payment karne ke baad hi stamp milega.</p>
-<p class="small" id="upiTxt" style="color:red">UPI ID - WAITING</p></div>
-
-<div style="margin-top:14px">
-<h3>💰 Kitna Payment Karna Hai?</h3>
-<input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()">
-<p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p>
-<a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a>
-<!-- UTR SYSTEM - YAHAN JODA HAI -->
-<input id="utrIn" placeholder="UTR Number dalo - Payment ke baad milta hai (12 ank)" maxlength="12" type="tel">
-<p class="small">PhonePe / Google Pay me Payment History me UTR / UTR No. likha hota hai, wahi dalo. Bina UTR ke Stamp nahi milega.</p>
-<button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - VERIFY KARO</button>
-<p class="small">Payment App me payment karke wapas aao, UTR dalo, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p>
-</div>
-<div id="scanResult"></div>
-</div></div>
-
+<div id="page-stamps" class="hidden"><div class="card"><h3>📅 Pure Year - Stamp Card</h3><p class="small" style="text-align:left" id="stampPageInfo">Total: 0</p><div id="yearBox"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="stampCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
+<div id="page-scanner" class="hidden"><div class="card"><h3>📷 Scan QR</h3><div class="qrBox"><h3>💰 Payment QR - UPI</h3><img id="payQR" src=""><p class="small">Pehle paisa dalo, fir Payment App kholo.<br>Payment karne ke baad hi stamp milega.</p><p class="small" id="upiTxt" style="color:red">UPI ID - WAITING</p></div><div style="margin-top:14px"><h3>💰 Kitna Payment Karna Hai?</h3><input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()"><p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p><a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a><input id="utrIn" placeholder="UTR Number dalo - Payment ke baad milta hai (12 ank)" maxlength="12" type="tel"><p class="small">PhonePe / Google Pay me Payment History me UTR likha hota hai, wahi dalo. Bina UTR ke Stamp nahi milega.</p><button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - VERIFY KARO</button><p class="small">Payment App me payment karke wapas aao, UTR dalo, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p></div><div id="scanResult"></div></div></div>
 <div id="page-rewards" class="hidden"><div class="card"><h3>🎁 Rewards</h3><p class="small" style="text-align:left" id="rewardInfo">Total Stamp: 0</p><div id="rewardCardsPage"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="rewardCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
-
-<div id="page-profile" class="hidden"><div class="card center"><div class="dp" id="dpBox" onclick="document.getElementById('dpIn').click()">👤</div><input type="file" id="dpIn" accept="image/*" class="hidden" onchange="uploadDP(event)"><p class="small" style="color:#FF6B00">DP Badlo - Click Karo</p><h3 id="pName" style="margin-top:10px">Guest</h3><p class="small">User ID: <b id="pId" style="color:#FF6B00">-</b><br>Mobile: <span id="pMob">-</span></p><button class="btn btn2" onclick="logout()">LOGOUT</button></div>
-<div class="card"><h3>💰 Payment & Stamp Details</h3>
-<div class="profileRow"><span>Customer Name</span><b id="payName">-</b></div>
-<div class="profileRow"><span>Payment Name</span><b id="payUPIName">One Chaye</b></div>
-<div class="profileRow"><span>Stamp Offer</span><b id="payOffer">10 Stamp = 20% OFF</b></div>
-<div class="profileRow"><span>Total Stamp</span><b id="payTotal">0</b></div>
-<div class="profileRow"><span>Next Offer Se Door</span><b id="payAway">10 door</b></div>
-<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="profileCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
-</div></div>
+<div id="page-profile" class="hidden"><div class="card center"><div class="dp" id="dpBox" onclick="document.getElementById('dpIn').click()">👤</div><input type="file" id="dpIn" accept="image/*" class="hidden" onchange="uploadDP(event)"><p class="small" style="color:#FF6B00">DP Badlo - Click Karo</p><h3 id="pName" style="margin-top:10px">Guest</h3><p class="small">User ID: <b id="pId" style="color:#FF6B00">-</b><br>Mobile: <span id="pMob">-</span></p><button class="btn btn2" onclick="logout()">LOGOUT</button></div><div class="card"><h3>💰 Payment & Stamp Details</h3><div class="profileRow"><span>Customer Name</span><b id="payName">-</b></div><div class="profileRow"><span>Payment Name</span><b id="payUPIName">One Chaye</b></div><div class="profileRow"><span>Stamp Offer</span><b id="payOffer">10 Stamp = 20% OFF</b></div><div class="profileRow"><span>Total Stamp</span><b id="payTotal">0</b></div><div class="profileRow"><span>Next Offer Se Door</span><b id="payAway">10 door</b></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="profileCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
 </div>
-
-<div id="menuPopup" class="popup hidden" onclick="if(event.target==this)closeMenu()">
-<div class="popupBox">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2>📋 One Chaye Menu</h2><button onclick="closeMenu()" style="border:0;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button></div>
-<div class="filter" id="filterBox"></div>
-<div id="menuList"></div>
-<p class="small">Menu Data - Admin se manage hota hai.</p>
-</div></div>
-
-<div class="bottom">
-<button class="active" onclick="showPage('home',this)"><div>🏠</div>Home</button>
-<button onclick="showPage('stamps',this)"><div>☕</div>Stamps</button>
-<button onclick="showPage('scanner',this)"><div>📷</div>Scan QR</button>
-<button onclick="showPage('rewards',this)"><div>🎁</div>Rewards</button>
-<button onclick="showPage('profile',this)"><div>👤</div>Profile</button>
-</div>
-
+<div id="menuPopup" class="popup hidden" onclick="if(event.target==this)closeMenu()"><div class="popupBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>📋 One Chaye Menu</h2><button onclick="closeMenu()" style="border:0;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button></div><div class="filter" id="filterBox"></div><div id="menuList"></div><p class="small">Menu Data - Admin se manage hota hai.</p></div></div>
+<div class="bottom"><button class="active" onclick="showPage('home',this)"><div>🏠</div>Home</button><button onclick="showPage('stamps',this)"><div>☕</div>Stamps</button><button onclick="showPage('scanner',this)"><div>📷</div>Scan QR</button><button onclick="showPage('rewards',this)"><div>🎁</div>Rewards</button><button onclick="showPage('profile',this)"><div>👤</div>Profile</button></div>
 <script>
-// ===== FIREBASE - SAHAZAD FOODS WALA HI =====
 const firebaseConfig = { apiKey: "AIzaSyCg-vFZSM_w7bSsf74sW_vZnEqiy9A6Eiw", authDomain: "sahazad-foods.firebaseapp.com", databaseURL: "https://sahazad-foods-default-rtdb.firebaseio.com", projectId: "sahazad-foods", storageBucket: "sahazad-foods.firebasestorage.app", messagingSenderId: "1032514899658", appId: "1:1032514899658:web:26e9dd8533f217c3d7ae33", measurementId: "G-2HL0RLD904" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const ROOT = 'one_chaye';
-
-let DEFAULT_MENU=[
-{id:1, name:"Kulhad Chai", price:20, type:"Chai", tag:"BEST SELLER"},
-{id:2, name:"Masala Chai", price:25, type:"Chai", tag:"HOT"},
-{id:3, name:"Adrak Elaichi Chai", price:30, type:"Chai", tag:"SPECIAL"},
-{id:4, name:"Kesar Chai", price:40, type:"Chai", tag:"PREMIUM"},
-{id:5, name:"Cold Coffee", price:60, type:"Cold", tag:"COLD"},
-{id:6, name:"Bun Maska", price:40, type:"Snacks", tag:"WITH CHAI"},
-{id:7, name:"Biscuit - 2 pc", price:15, type:"Snacks", tag:""},
-{id:8, name:"Vada Pav", price:25, type:"Snacks", tag:""}
-];
+let DEFAULT_MENU=[{id:1,name:"Kulhad Chai",price:20,type:"Chai",tag:"BEST SELLER"},{id:2,name:"Masala Chai",price:25,type:"Chai",tag:"HOT"},{id:3,name:"Adrak Elaichi Chai",price:30,type:"Chai",tag:"SPECIAL"},{id:4,name:"Kesar Chai",price:40,type:"Chai",tag:"PREMIUM"},{id:5,name:"Cold Coffee",price:60,type:"Cold",tag:"COLD"},{id:6,name:"Bun Maska",price:40,type:"Snacks",tag:"WITH CHAI"},{id:7,name:"Biscuit - 2 pc",price:15,type:"Snacks",tag:""},{id:8,name:"Vada Pav",price:25,type:"Snacks",tag:""}];
 let menuArray = DEFAULT_MENU;
 let users = {};
 let cur = localStorage.getItem('one_cur')||'';
@@ -167,7 +97,7 @@ let tempUser=null, tempOTP='';
 let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let pendingAmt=0;
 let fbBrand=null, fbNotice='', fbSocial=null, fbUpi=null, fbOffers=null, fbReward=null;
-
+function safeKey(base,i){ return base+'_'+Date.now()+'_'+i+'_'+Math.floor(Math.random()*1000000); }
 function syncFirebase(){
 db.ref(ROOT+'/users').on('value',s=>{users=s.val()||{}; if(cur && users[cur]) afterLogin(); renderAll();});
 db.ref(ROOT+'/menu').on('value',s=>{if(s.val()) menuArray=s.val(); loadAdminData();});
@@ -179,7 +109,6 @@ db.ref(ROOT+'/stampOffers').on('value',s=>{fbOffers=s.val(); loadAdminData();});
 db.ref(ROOT+'/reward').on('value',s=>{fbReward=s.val(); loadAdminData();});
 }
 syncFirebase();
-
 function loadAdminData(){
 let notice=fbNotice||localStorage.getItem('one_notice');
 if(notice) document.getElementById('noticeTxt').innerText='📢 '+notice;
@@ -218,12 +147,6 @@ document.getElementById('rewardCardsPage').innerHTML=html;
 window._offerList=offerList;
 }
 loadAdminData();
-class StampNode{ constructor(date){ this.date=date; this.next=null; } }
-class StampLinkedList{
- constructor(){ this.head=null; this.size=0; }
- add(date){ let n=new StampNode(date); if(!this.head){this.head=n} else { let c=this.head; while(c.next) c=c.next; c.next=n } this.size++; }
- toArray(){ let arr=[]; let c=this.head; while(c){arr.push(c.date); c=c.next} return arr; }
-}
 function saveUsers(){ if(cur && users[cur]) db.ref(ROOT+'/users/'+cur).set(users[cur]); }
 function showForm(t){['loginForm','signupForm','otpForm','forgotForm'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(t+'Form').classList.remove('hidden')}
 function showPage(p,btn){
@@ -244,39 +167,30 @@ function todayKey(){let d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1
 function calcStamp(){
 let amt=parseInt(document.getElementById('payAmtIn').value||'0');
 pendingAmt=amt;
+if(amt>0) localStorage.setItem('one_pending_amt',amt);
 let stamps=Math.floor(amt/50);
 document.getElementById('payAmtTxt').innerText='₹'+amt;
 if(amt<50) document.getElementById('calcTxt').innerText='₹50 se kam hai - Stamp nahi milega. ₹50 dalo.';
 else document.getElementById('calcTxt').innerText='₹'+amt+' payment pe '+stamps+' Stamp milega! ( '+amt+' / 50 = '+stamps+' )';
 loadAdminData();
 }
-// FIX - Payment App se wapas aane pe Amount / UTR bhoolega nahi
 function checkAmt(){
 let amt=parseInt(document.getElementById('payAmtIn').value||'0');
-if(!cur){alert('Pehle Login karo'); return false;}
+if(!cur) {alert('Pehle Login karo'); return false;}
 if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
-pendingAmt=amt;
-// Yaad rakhne ke liye save karo - wapas aane pe kaam aayega
-localStorage.setItem('one_pending_amt',amt);
-return true;
+pendingAmt=amt; localStorage.setItem('one_pending_amt',amt); return true;
 }
 function verifyPayment(){
-alert('Verify Button Dab Gaya - Check ho raha hai...');
-let u=users[cur];
-if(!u){alert('Pehle Login karo - Dobara Login karo, fir Verify dabao.'); return;}
-// Agar Amount bhool gaya hai toh yaad wala lo
+let u=users[cur]; if(!u) return alert('Pehle Login karo');
 let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0')||parseInt(localStorage.getItem('one_pending_amt')||'0');
-alert('Amount mila: ₹'+amt);
-if(amt<50){alert('₹50 ya usse zyada payment karo. Amount dobara dalo: '+amt); return;}
+if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega. Amount dobara dalo.');
 let utr=document.getElementById('utrIn')?document.getElementById('utrIn').value.trim():'';
-if(utr.length<10){alert('UTR Number dalo - 10 ank se kam hai: '+utr.length); return;}
+if(utr.length<10) return alert('UTR Number dalo, bina UTR ke Verify nahi hoga. Payment History me dekho.');
 let stamps=Math.floor(amt/50);
 let base=todayKey();
-for(let i=0;i<stamps;i++){ let key=base+'-'+Date.now()+'-'+i+'-'+Math.random(); u.stamps[key]=1; }
+for(let i=0;i<stamps;i++){ let key=safeKey(base,i); u.stamps[key]=1; }
 u.total=Object.keys(u.stamps).length;
-alert(stamps+' Stamp jodne ja raha hu - Firebase me save ho raha hai...');
 db.ref(ROOT+'/users/'+cur).set(u).then(()=>{
-alert('User Save Ho Gaya!');
 let pk=db.ref(ROOT+'/payments').push().key;
 return db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
 }).then(()=>{
@@ -285,16 +199,8 @@ return db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,am
 }).then(()=>{
 document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>UTR: '+utr+'<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'</p></div>';
 document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; localStorage.removeItem('one_pending_amt'); calcStamp(); renderAll();
-alert('HO GAYA! Stamp lag gaya! Ab Admin me check karo.');
-}).catch((err)=>{
-alert('Firebase Error: '+err.message);
-});
+}).catch((e)=>{alert('Firebase Error: '+e.message);});
 }
-// Wapas aane pe Amount yaad karke bhar do
-window.addEventListener('load',()=>{
-let savedAmt=localStorage.getItem('one_pending_amt');
-if(savedAmt && document.getElementById('payAmtIn')){document.getElementById('payAmtIn').value=savedAmt; pendingAmt=parseInt(savedAmt); calcStamp();}
-});
 function stampHTML(total){
 let h='';
 for(let i=1;i<=15;i++){

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>One Chaye - Stamp Card</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{background:#FFF8ED;padding-bottom:90px}
@@ -103,8 +105,11 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 <input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()">
 <p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p>
 <a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a>
+<!-- UTR SYSTEM - YAHAN JODA HAI -->
+<input id="utrIn" placeholder="UTR Number dalo - Payment ke baad milta hai (12 ank)" maxlength="12" type="tel">
+<p class="small">PhonePe / Google Pay me Payment History me UTR / UTR No. likha hota hai, wahi dalo. Bina UTR ke Stamp nahi milega.</p>
 <button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - VERIFY KARO</button>
-<p class="small">Payment App me payment karke wapas aao, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p>
+<p class="small">Payment App me payment karke wapas aao, UTR dalo, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p>
 </div>
 <div id="scanResult"></div>
 </div></div>
@@ -139,6 +144,12 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 </div>
 
 <script>
+// ===== FIREBASE - SAHAZAD FOODS WALA HI =====
+const firebaseConfig = { apiKey: "AIzaSyCg-vFZSM_w7bSsf74sW_vZnEqiy9A6Eiw", authDomain: "sahazad-foods.firebaseapp.com", databaseURL: "https://sahazad-foods-default-rtdb.firebaseio.com", projectId: "sahazad-foods", storageBucket: "sahazad-foods.firebasestorage.app", messagingSenderId: "1032514899658", appId: "1:1032514899658:web:26e9dd8533f217c3d7ae33", measurementId: "G-2HL0RLD904" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const ROOT = 'one_chaye';
+
 let DEFAULT_MENU=[
 {id:1, name:"Kulhad Chai", price:20, type:"Chai", tag:"BEST SELLER"},
 {id:2, name:"Masala Chai", price:25, type:"Chai", tag:"HOT"},
@@ -149,35 +160,47 @@ let DEFAULT_MENU=[
 {id:7, name:"Biscuit - 2 pc", price:15, type:"Snacks", tag:""},
 {id:8, name:"Vada Pav", price:25, type:"Snacks", tag:""}
 ];
-let menuArray = JSON.parse(localStorage.getItem('one_menu')||'null') || DEFAULT_MENU;
-let users = JSON.parse(localStorage.getItem('one_users')||'{}');
+let menuArray = DEFAULT_MENU;
+let users = {};
 let cur = localStorage.getItem('one_cur')||'';
 let tempUser=null, tempOTP='';
 let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let pendingAmt=0;
+let fbBrand=null, fbNotice='', fbSocial=null, fbUpi=null, fbOffers=null, fbReward=null;
+
+function syncFirebase(){
+db.ref(ROOT+'/users').on('value',s=>{users=s.val()||{}; if(cur && users[cur]) afterLogin(); renderAll();});
+db.ref(ROOT+'/menu').on('value',s=>{if(s.val()) menuArray=s.val(); loadAdminData();});
+db.ref(ROOT+'/brand').on('value',s=>{fbBrand=s.val(); loadAdminData();});
+db.ref(ROOT+'/notice').on('value',s=>{fbNotice=s.val()||''; loadAdminData();});
+db.ref(ROOT+'/social').on('value',s=>{fbSocial=s.val(); loadAdminData();});
+db.ref(ROOT+'/upi').on('value',s=>{fbUpi=s.val(); loadAdminData();});
+db.ref(ROOT+'/stampOffers').on('value',s=>{fbOffers=s.val(); loadAdminData();});
+db.ref(ROOT+'/reward').on('value',s=>{fbReward=s.val(); loadAdminData();});
+}
+syncFirebase();
 
 function loadAdminData(){
-let notice=localStorage.getItem('one_notice');
+let notice=fbNotice||localStorage.getItem('one_notice');
 if(notice) document.getElementById('noticeTxt').innerText='📢 '+notice;
-let brand=JSON.parse(localStorage.getItem('one_brand')||'null');
+let brand=fbBrand||JSON.parse(localStorage.getItem('one_brand')||'null');
 if(brand){
 document.getElementById('brandTop').innerText=brand.name;
 document.getElementById('brandNameH').innerText=brand.name;
 document.getElementById('brandNameH2').innerText=brand.name;
-// DP / LOGO FIX - Dono jagah photo lagega
 let logoHTML = brand.logoImg ? '<img src="'+brand.logoImg+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : (brand.logo||'☕');
 document.getElementById('brandLogo').innerHTML=logoHTML;
 let logo2=document.getElementById('brandLogo2');
 if(logo2) logo2.innerHTML=logoHTML;
 document.getElementById('brandTag').innerText=brand.tag||'';
 }
-let soc=JSON.parse(localStorage.getItem('one_social')||'null');
+let soc=fbSocial||JSON.parse(localStorage.getItem('one_social')||'null');
 if(soc){
 if(soc.insta) document.getElementById('linkInsta').href=soc.insta;
 if(soc.wa){document.getElementById('linkWa').href='https://wa.me/91'+soc.wa; document.getElementById('waTxt').innerText=soc.wa;}
 if(soc.google) document.getElementById('linkGoogle').href=soc.google;
 }
-let upi=JSON.parse(localStorage.getItem('one_upi')||'null');
+let upi=fbUpi||JSON.parse(localStorage.getItem('one_upi')||'null');
 let upiId=upi?upi.id:'6260483922@upi'; let upiName=upi?upi.name:'One Chaye';
 let amt=document.getElementById('payAmtIn')?parseInt(document.getElementById('payAmtIn').value||'0'):0;
 let payData='upi://pay?pa='+upiId+'&pn='+encodeURIComponent(upiName)+'&cu=INR'+(amt>0?'&am='+amt:'');
@@ -185,8 +208,8 @@ document.getElementById('payQR').src='https://api.qrserver.com/v1/create-qr-code
 document.getElementById('upiLink').href=payData;
 document.getElementById('upiTxt').innerText='UPI: '+upiId+' - '+upiName;
 document.getElementById('payUPIName').innerText=upiName;
-let offers=JSON.parse(localStorage.getItem('one_stampOffers')||'null');
-let rew=JSON.parse(localStorage.getItem('one_reward')||'null');
+let offers=fbOffers||JSON.parse(localStorage.getItem('one_stampOffers')||'null');
+let rew=fbReward||JSON.parse(localStorage.getItem('one_reward')||'null');
 let offerList=offers||[{stamps:10,off:'20% OFF',desc:'Get 20% OFF on your 10th Bill',exp:'24 Oct'},{stamps:15,off:'50% OFF',desc:'Get 50% OFF on your 15th Bill',exp:'24 Oct'}];
 if(rew){ offerList=[{stamps:10,off:rew.r10,desc:'Get '+rew.r10+' on your 10th Bill',exp:rew.r10Exp},{stamps:15,off:rew.r15,desc:'Get '+rew.r15+' on your 15th Bill',exp:rew.r15Exp}]; }
 let html=offerList.map((o,i)=>'<div class="rewardCard"><div class="rewardBadge '+(i===0?'badgeRed':'badgeYellow')+'">'+o.off.replace(' ','<br>')+'</div><div style="flex:1"><h4>'+o.desc+'</h4><p>'+o.stamps+' STAMPS • <span class="collect" data-s="'+o.stamps+'">Collect '+o.stamps+' more</span></p></div><div class="expiry">'+o.exp+'<br>Expiry</div></div>').join('');
@@ -201,7 +224,7 @@ class StampLinkedList{
  add(date){ let n=new StampNode(date); if(!this.head){this.head=n} else { let c=this.head; while(c.next) c=c.next; c.next=n } this.size++; }
  toArray(){ let arr=[]; let c=this.head; while(c){arr.push(c.date); c=c.next} return arr; }
 }
-function saveUsers(){localStorage.setItem('one_users',JSON.stringify(users))}
+function saveUsers(){ if(cur && users[cur]) db.ref(ROOT+'/users/'+cur).set(users[cur]); }
 function showForm(t){['loginForm','signupForm','otpForm','forgotForm'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(t+'Form').classList.remove('hidden')}
 function showPage(p,btn){
 loadAdminData();
@@ -212,11 +235,11 @@ document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('activ
 if(p==='stamps')renderYear(); if(p==='rewards')renderRewards(); if(p==='profile')renderProfile();
 }
 function doSignup(){let n=document.getElementById('sName').value.trim(), m=document.getElementById('sMob').value.trim(), pw=document.getElementById('sPass').value.trim(); if(!n||m.length!==10||!pw) return alert('Sahi bharo'); if(users[m]) return alert('Ye number Already Signed hai. Login karo.'); tempOTP=String(Math.floor(1000+Math.random()*9000)); tempUser={name:n,mob:m,pass:pw,id:'ONE'+Math.floor(10000+Math.random()*89999),stamps:{},total:0,dp:'',created:Date.now()}; document.getElementById('otpInfo').innerText='DEMO OTP: '+tempOTP; showForm('otp');}
-function verifyOTP(){if(document.getElementById('otpIn').value!==tempOTP) return alert('Galat OTP'); users[tempUser.mob]=tempUser; saveUsers(); cur=tempUser.mob; localStorage.setItem('one_cur',cur); alert('Signup ho gaya! ID: '+tempUser.id); afterLogin();}
+function verifyOTP(){if(document.getElementById('otpIn').value!==tempOTP) return alert('Galat OTP'); users[tempUser.mob]=tempUser; db.ref(ROOT+'/users/'+tempUser.mob).set(tempUser); cur=tempUser.mob; localStorage.setItem('one_cur',cur); alert('Signup ho gaya! ID: '+tempUser.id); afterLogin();}
 function doLogin(){let m=document.getElementById('lMob').value.trim(), p=document.getElementById('lPass').value.trim(); if(!users[m]) return alert('Signup nahi hai'); if(users[m].pass!==p) return alert('Galat Password'); cur=m; localStorage.setItem('one_cur',cur); afterLogin();}
-function doReset(){let m=document.getElementById('fMob').value.trim(), p=document.getElementById('fPass').value.trim(); if(!users[m]) return alert('Signup nahi hai'); users[m].pass=p; saveUsers(); alert('Password Reset ho gaya'); showForm('login');}
+function doReset(){let m=document.getElementById('fMob').value.trim(), p=document.getElementById('fPass').value.trim(); if(!users[m]) return alert('Signup nahi hai'); db.ref(ROOT+'/users/'+m+'/pass').set(p); alert('Password Reset ho gaya'); showForm('login');}
 function logout(){cur=''; localStorage.removeItem('one_cur'); location.reload()}
-function afterLogin(){document.getElementById('authBox').classList.add('hidden'); let u=users[cur]; document.getElementById('topUser').innerText=u.name; document.getElementById('homeName').innerText=u.name; document.getElementById('homeId').innerText=u.id; renderAll();}
+function afterLogin(){document.getElementById('authBox').classList.add('hidden'); let u=users[cur]; if(!u) return; document.getElementById('topUser').innerText=u.name; document.getElementById('homeName').innerText=u.name; document.getElementById('homeId').innerText=u.id; renderAll();}
 function todayKey(){let d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function calcStamp(){
 let amt=parseInt(document.getElementById('payAmtIn').value||'0');
@@ -233,19 +256,24 @@ if(!cur) {alert('Pehle Login karo'); return false;}
 if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
 pendingAmt=amt; return true;
 }
+// ===== VERIFY - UTR KE SAATH - FIREBASE ME SAVE =====
 function verifyPayment(){
 let u=users[cur]; if(!u) return alert('Pehle Login karo');
 let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0');
 if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega.');
+let utr=document.getElementById('utrIn')?document.getElementById('utrIn').value.trim():'';
+if(utr.length<10) return alert('UTR Number dalo, bina UTR ke Verify nahi hoga. Payment History me dekho.');
 let stamps=Math.floor(amt/50);
 let base=todayKey();
 for(let i=0;i<stamps;i++){ let key=base+'-'+Date.now()+'-'+i+'-'+Math.random(); u.stamps[key]=1; }
-u.total=Object.keys(u.stamps).length; saveUsers();
-let pays=JSON.parse(localStorage.getItem('one_payments')||'[]');
-pays.unshift({name:u.name,amt:amt,chai:stamps,stamp:stamps,date:new Date().toLocaleString('en-IN'),ts:Date.now()});
-localStorage.setItem('one_payments',JSON.stringify(pays));
-document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'</p></div>';
-document.getElementById('payAmtIn').value=''; pendingAmt=0; calcStamp(); renderAll();
+u.total=Object.keys(u.stamps).length;
+db.ref(ROOT+'/users/'+cur).set(u);
+let pk=db.ref(ROOT+'/payments').push().key;
+db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
+let pendKey=db.ref(ROOT+'/pending').push().key;
+db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'});
+document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>UTR: '+utr+'<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'<br><small>Admin ke paas bhi UTR ke saath gaya hai.</small></p></div>';
+document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; calcStamp(); renderAll();
 }
 function stampHTML(total){
 let h='';
@@ -275,14 +303,13 @@ document.getElementById('homeCongratsTxt').innerText=congratsText(total);
 document.querySelectorAll('.collect').forEach(el=>{let s=parseInt(el.dataset.s); el.innerText=total>=s?'✅ Mil Gaya!':'Collect '+(s-total)+' more';});
 }
 function renderYear(){
-let u=users[cur]; let total=u.total||0; document.getElementById('stampPageInfo').innerText=total+' of 15 Stamps';
+let u=users[cur]; if(!u) return; let total=u.total||0; document.getElementById('stampPageInfo').innerText=total+' of 15 Stamps';
 document.getElementById('stampCongratsTxt').innerText=congratsText(total);
 let box=document.getElementById('yearBox'); box.innerHTML=''; months.forEach((mn,mi)=>{let count=Object.keys(u.stamps||{}).filter(k=>parseInt(k.split('-')[1])===mi+1).length; let div=document.createElement('div'); div.className='month'; div.innerHTML='<b>'+mn+' <span>'+count+' Stamp</span></b><div class="stamps">'+stampHTML(count>15?15:count)+'</div>'; box.appendChild(div);});
 }
-function renderRewards(){let u=users[cur]; let t=u.total||0; document.getElementById('rewardInfo').innerText='Total Stamp: '+t+' / 15'; document.getElementById('rewardCongratsTxt').innerText=congratsText(t); loadAdminData(); document.querySelectorAll('.collect').forEach(el=>{let s=parseInt(el.dataset.s); el.innerText=t>=s?'✅ Mil Gaya!':'Collect '+(s-t)+' more';});}
+function renderRewards(){let u=users[cur]; if(!u) return; let t=u.total||0; document.getElementById('rewardInfo').innerText='Total Stamp: '+t+' / 15'; document.getElementById('rewardCongratsTxt').innerText=congratsText(t); loadAdminData(); document.querySelectorAll('.collect').forEach(el=>{let s=parseInt(el.dataset.s); el.innerText=t>=s?'✅ Mil Gaya!':'Collect '+(s-t)+' more';});}
 function renderProfile(){
 let u=users[cur]; if(!u) return; document.getElementById('pName').innerText=u.name; document.getElementById('pId').innerText=u.id; document.getElementById('pMob').innerText=u.mob;
-// DP FIX - Agar photo hai toh dikhega, nahi toh 👤
 if(u.dp) document.getElementById('dpBox').innerHTML='<img src="'+u.dp+'">'; else document.getElementById('dpBox').innerHTML='👤';
 let t=u.total||0;
 document.getElementById('payName').innerText=u.name;
@@ -295,12 +322,20 @@ function uploadDP(e){
 if(!cur) return alert('Pehle Login karo');
 let f=e.target.files[0]; if(!f) return;
 let r=new FileReader();
-r.onload=()=>{users[cur].dp=r.result; saveUsers(); document.getElementById('dpBox').innerHTML='<img src="'+r.result+'">';};
+r.onload=()=>{
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement('canvas'); c.width=300; c.height=300; let ctx=c.getContext('2d'); let s=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);
+let small=c.toDataURL('image/jpeg',0.7);
+users[cur].dp=small; db.ref(ROOT+'/users/'+cur).set(users[cur]); document.getElementById('dpBox').innerHTML='<img src="'+small+'">';
+};
+img.src=r.result;
+};
 r.readAsDataURL(f);
 e.target.value='';
 }
 let curFilter='All';
-function openMenu(){loadAdminData(); menuArray=JSON.parse(localStorage.getItem('one_menu')||'null')||DEFAULT_MENU; document.getElementById('menuPopup').classList.remove('hidden'); renderMenu();}
+function openMenu(){loadAdminData(); document.getElementById('menuPopup').classList.remove('hidden'); renderMenu();}
 function closeMenu(){document.getElementById('menuPopup').classList.add('hidden');}
 function renderMenu(){
 let types=['All',...new Set(menuArray.map(m=>m.type))];

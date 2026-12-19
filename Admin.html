@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Chaye - Admin Panel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#111;padding:14px;padding-bottom:40px}
+.hidden{display:none!important}
+.top{background:#FF6B00;color:#fff;padding:16px;border-radius:14px;text-align:center}
+.top h1{font-size:22px}.top p{font-size:12px;opacity:.9}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px;font-size:14px}
+.btn{width:100%;background:#FF6B00;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:800;margin-top:12px;cursor:pointer;display:block}
+.btn2{background:#222}.btnG{background:#25D366}.btnR{background:#D92B2B}
+.stat{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.box{background:#fff;border-radius:12px;padding:14px;text-align:center}
+.box b{font-size:24px;color:#FF6B00;display:block}.box small{font-size:11px;color:#666}
+.cust{border:1px solid #eee;border-radius:12px;padding:12px;margin-top:10px}
+.cust b{font-size:15px}.cust p{font-size:12px;color:#666;margin-top:4px;line-height:1.5}
+.cust .tag{display:inline-block;background:#FFF0DE;color:#FF6B00;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700;margin-top:6px}
+.small{font-size:12px;color:#666;text-align:center;margin-top:10px;line-height:1.5}
+.miniBtn{width:100%;border:0;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;margin-top:8px;display:block}
+.tabs{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.tabs button{width:100%;border:0;background:#fff;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;text-align:left}
+.tabs button.active{background:#FF6B00;color:#fff}
+h3{font-size:16px}
+.todayBox{background:#FFF0DE;border:2px solid #FF6B00;border-radius:14px;padding:14px;margin-top:14px}
+.todayBox b{font-size:18px}
+/* YOUTUBE JAISA LOGO - GOL */
+.logoBox{width:110px;height:110px;border-radius:50%;background:#FFE0C2;display:flex;align-items:center;justify-content:center;font-size:50px;margin:10px auto;overflow:hidden;border:3px solid #FF6B00;cursor:pointer}
+.logoBox img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="top"><h1>☕ ONE CHAYE - ADMIN</h1><p>Alag Page</p></div>
+<div id="loginBox" class="card"><h2>Admin Login</h2><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="adminLogin()">LOGIN</button><p class="small">Demo Password: <b>admin123</b></p></div>
+<div id="adminBox" class="hidden">
+<div class="todayBox"><b>📅 Aaj Ka Hisab - <span id="todayDate"></span></b><p style="margin-top:8px;font-size:14px">🆕 Aaj Naye Customer: <b id="todayCust" style="color:#FF6B00">0</b></p><p style="font-size:14px">💰 Aaj Ka Payment: <b id="todayPay" style="color:#25D366">₹0</b></p><p style="font-size:14px">☕ Aaj Ke Stamp: <b id="todayStamp">0</b></p></div>
+<div class="stat"><div class="box"><b id="tCust">0</b><small>Total Customer</small></div><div class="box"><b id="tStamp">0</b><small>Total Stamp</small></div><div class="box"><b id="tPay">0</b><small>Total Payment</small></div></div>
+<div class="tabs">
+<button class="active" onclick="showTab('notice',this)">📢 Notice</button>
+<button onclick="showTab('brand',this)">🏷️ Name / Logo</button>
+<button onclick="showTab('menu',this)">📋 Menu</button>
+<button onclick="showTab('social',this)">🔗 Follow / Review</button>
+<button onclick="showTab('stamp',this)">🎁 Stamp / Offer</button>
+<button onclick="showTab('qr',this)">💰 Scan QR / UPI</button>
+<button onclick="showTab('reward',this)">🏆 Rewards</button>
+<button onclick="showTab('cust',this)">👥 Customer</button>
+<button onclick="showTab('pay',this)">🧾 Payment History</button>
+</div>
+<div id="tab-notice" class="card"><h3>📢 Notice Manage</h3><textarea id="noticeIn" rows="3"></textarea><button class="btn" onclick="saveNotice()">UPDATE NOTICE</button></div>
+
+<!-- BRAND - LOGO PHOTO WALA FIX -->
+<div id="tab-brand" class="card hidden"><h3>🏷️ Name / Logo Photo - YouTube Jaisa</h3>
+<p class="small">Logo pe click karo, apni photo / apna banaya logo select karo. Gol me, same size me dikhega.</p>
+<label><div class="logoBox" id="logoPreview">☕</div><input type="file" id="logoIn" accept="image/*" class="hidden" onchange="uploadLogo(event)"><p class="small" style="color:#FF6B00;font-weight:700">📷 LOGO PHOTO BADLO - CLICK KARO</p></label>
+<input id="brandName" placeholder="Shop Name - ONE CHAYE">
+<input id="brandTag" placeholder="Tagline">
+<input id="brandCity" placeholder="City - Nagpur">
+<button class="btn" onclick="saveBrand()">UPDATE BRAND</button>
+<button class="btn btnR" onclick="deleteLogo()">LOGO PHOTO HATAO - EMOJI WAPAS LAO</button>
+</div>
+
+<div id="tab-menu" class="card hidden"><h3>📋 Menu Manage</h3><input id="mName" placeholder="Item Name"><input id="mPrice" type="number" placeholder="Price"><input id="mType" placeholder="Type"><input id="mTag" placeholder="Tag"><button class="btn" onclick="addMenu()">+ MENU ADD KARO</button><div id="menuList"></div></div>
+<div id="tab-social" class="card hidden"><h3>🔗 Follow & Review</h3><input id="sInsta" placeholder="Instagram Link"><input id="sWa" placeholder="WhatsApp Number"><input id="sGoogle" placeholder="Google Review Link"><button class="btn" onclick="saveSocial()">UPDATE LINKS</button><button class="btn btnR" onclick="deleteSocial()">DELETE ALL LINKS</button></div>
+<div id="tab-stamp" class="card hidden"><h3>🎁 Stamp Offer</h3><input id="stStamp" type="number" placeholder="Kitne Stamp?"><input id="stOff" placeholder="Offer"><input id="stDesc" placeholder="Desc"><input id="stExp" placeholder="Expiry"><button class="btn" onclick="addStampOffer()">+ OFFER ADD KARO</button><div id="stampList"></div></div>
+<div id="tab-qr" class="card hidden"><h3>💰 Scan QR / UPI</h3><input id="upiIn" placeholder="UPI ID"><input id="upiName" placeholder="UPI Name"><button class="btn btnG" onclick="saveUPI()">UPDATE UPI</button><button class="btn btnR" onclick="deleteUPI()">DELETE UPI</button><input id="payName" placeholder="Customer Name"><input id="payAmt" type="number" placeholder="Paisa"><input id="payChai" type="number" placeholder="Kitni Chai?"><button class="btn" onclick="addPayment()">+ PAYMENT ADD KARO</button></div>
+<div id="tab-reward" class="card hidden"><h3>🏆 Rewards</h3><input id="r10Off" placeholder="10 Stamp OFF"><input id="r10Exp" placeholder="Expiry"><input id="r15Off" placeholder="15 Stamp OFF"><input id="r15Exp" placeholder="Expiry"><button class="btn" onclick="saveReward()">UPDATE REWARDS</button></div>
+<div id="tab-cust" class="card hidden"><h3>👥 Customer List</h3><input id="searchIn" placeholder="Search" oninput="renderList()"><div id="custList"></div></div>
+<div id="tab-pay" class="card hidden"><h3>🧾 Payment History</h3><div id="payList"></div></div>
+<button class="btn btn2" onclick="logout()">LOGOUT</button>
+</div>
+<script>
+let DEFAULT_MENU=[{id:1,name:"Kulhad Chai",price:20,type:"Chai",tag:"BEST SELLER"},{id:2,name:"Masala Chai",price:25,type:"Chai",tag:"HOT"},{id:3,name:"Adrak Elaichi Chai",price:30,type:"Chai",tag:"SPECIAL"},{id:4,name:"Kesar Chai",price:40,type:"Chai",tag:"PREMIUM"},{id:5,name:"Cold Coffee",price:60,type:"Cold",tag:"COLD"},{id:6,name:"Bun Maska",price:40,type:"Snacks",tag:"WITH CHAI"},{id:7,name:"Biscuit - 2 pc",price:15,type:"Snacks",tag:""},{id:8,name:"Vada Pav",price:25,type:"Snacks",tag:""}];
+function adminLogin(){if(document.getElementById('adminPass').value==='admin123'){document.getElementById('loginBox').classList.add('hidden');document.getElementById('adminBox').classList.remove('hidden');renderAll();}else alert('Galat Password');}
+function logout(){location.reload()}
+function getUsers(){return JSON.parse(localStorage.getItem('one_users')||'{}')}
+function getMenu(){let m=JSON.parse(localStorage.getItem('one_menu')||'null'); if(!m){m=DEFAULT_MENU; localStorage.setItem('one_menu',JSON.stringify(m));} return m;}
+function getStampOffers(){return JSON.parse(localStorage.getItem('one_stampOffers')||'[{"stamps":10,"off":"20% OFF","desc":"Get 20% OFF on your 10th Bill","exp":"24 Oct"},{"stamps":15,"off":"50% OFF","desc":"Get 50% OFF on your 15th Bill","exp":"24 Oct"}]')}
+function getPays(){return JSON.parse(localStorage.getItem('one_payments')||'[]')}
+function showTab(t,btn){['notice','brand','menu','social','stamp','qr','reward','cust','pay'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');}
+function renderAll(){
+let users=getUsers(); let arr=Object.values(users);
+let totalStamp=arr.reduce((s,u)=>s+(u.total||0),0);
+let pays=getPays();
+document.getElementById('tCust').innerText=arr.length; document.getElementById('tStamp').innerText=totalStamp; document.getElementById('tPay').innerText=pays.length;
+let today=new Date().toLocaleDateString('en-IN'); document.getElementById('todayDate').innerText=today;
+let todayCust=arr.filter(u=>{let d=new Date(u.created||Date.now()); return d.toLocaleDateString('en-IN')===today}).length;
+let todayPays=pays.filter(p=>{let d=new Date(p.ts||Date.now()); return d.toLocaleDateString('en-IN')===today});
+document.getElementById('todayCust').innerText=todayCust; document.getElementById('todayPay').innerText='₹'+todayPays.reduce((s,p)=>s+(p.amt||0),0); document.getElementById('todayStamp').innerText=todayPays.reduce((s,p)=>s+(p.stamp||0),0);
+document.getElementById('noticeIn').value=localStorage.getItem('one_notice')||'ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026';
+let brand=JSON.parse(localStorage.getItem('one_brand')||'{"name":"ONE CHAYE","logo":"☕","tag":"Ek Chaye, Ek Stamp, Ek Free Chai • Nagpur","city":"Nagpur","logoImg":""}');
+document.getElementById('brandName').value=brand.name; document.getElementById('brandTag').value=brand.tag; document.getElementById('brandCity').value=brand.city;
+if(brand.logoImg) document.getElementById('logoPreview').innerHTML='<img src="'+brand.logoImg+'">'; else document.getElementById('logoPreview').innerHTML=brand.logo||'☕';
+let soc=JSON.parse(localStorage.getItem('one_social')||'{"insta":"https://www.instagram.com/mohd_sahazad_official","wa":"6260483922","google":"https://www.google.com/maps/search/One+Chaye+Nagpur"}');
+document.getElementById('sInsta').value=soc.insta; document.getElementById('sWa').value=soc.wa; document.getElementById('sGoogle').value=soc.google;
+let upi=JSON.parse(localStorage.getItem('one_upi')||'{"id":"6260483922@upi","name":"One Chaye"}');
+document.getElementById('upiIn').value=upi.id; document.getElementById('upiName').value=upi.name;
+let rew=JSON.parse(localStorage.getItem('one_reward')||'{"r10":"20% OFF","r10Exp":"24 Oct","r15":"50% OFF","r15Exp":"24 Oct"}');
+document.getElementById('r10Off').value=rew.r10; document.getElementById('r10Exp').value=rew.r10Exp; document.getElementById('r15Off').value=rew.r15; document.getElementById('r15Exp').value=rew.r15Exp;
+renderMenuList(); renderStampList(); renderList(); renderPayList();
+}
+// LOGO PHOTO UPLOAD - YOUTUBE JAISA
+function uploadLogo(e){
+let f=e.target.files[0]; if(!f) return;
+let r=new FileReader();
+r.onload=()=>{
+let brand=JSON.parse(localStorage.getItem('one_brand')||'{}');
+brand.logoImg=r.result; brand.logo='';
+localStorage.setItem('one_brand',JSON.stringify(brand));
+document.getElementById('logoPreview').innerHTML='<img src="'+r.result+'">';
+alert('Logo Photo Lag Gaya! Website me bhi wahi dikhega.');
+};
+r.readAsDataURL(f);
+}
+function deleteLogo(){
+let brand=JSON.parse(localStorage.getItem('one_brand')||'{}');
+brand.logoImg=''; brand.logo='☕';
+localStorage.setItem('one_brand',JSON.stringify(brand));
+document.getElementById('logoPreview').innerHTML='☕';
+alert('Logo Photo Hata Diya, Emoji Wapas Aa Gaya.');
+}
+function saveNotice(){localStorage.setItem('one_notice',document.getElementById('noticeIn').value); alert('Notice Update Ho Gaya!');}
+function saveBrand(){let old=JSON.parse(localStorage.getItem('one_brand')||'{}'); localStorage.setItem('one_brand',JSON.stringify({name:document.getElementById('brandName').value,logo:old.logo||'☕',logoImg:old.logoImg||'',tag:document.getElementById('brandTag').value,city:document.getElementById('brandCity').value})); alert('Brand Update Ho Gaya!');}
+function renderMenuList(){let m=getMenu(); document.getElementById('menuList').innerHTML=m.map(x=>'<div class="cust"><b>'+x.name+' - ₹'+x.price+'</b><p>Type: '+x.type+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateMenu('+x.id+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delMenu('+x.id+')">DELETE</button></div>').join('');}
+function addMenu(){let n=document.getElementById('mName').value.trim(),p=document.getElementById('mPrice').value; if(!n||!p) return alert('Naam aur Price bharo'); let m=getMenu(); m.push({id:Date.now(),name:n,price:parseInt(p),type:document.getElementById('mType').value||'Chai',tag:document.getElementById('mTag').value||''}); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
+function delMenu(id){let m=getMenu().filter(x=>x.id!==id); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
+function updateMenu(id){let m=getMenu(); let it=m.find(x=>x.id===id); let nn=prompt('Naam Update karo',it.name); if(nn===null) return; let pp=prompt('Price Update karo',it.price); it.name=nn; it.price=parseInt(pp||it.price); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
+function saveSocial(){localStorage.setItem('one_social',JSON.stringify({insta:document.getElementById('sInsta').value,wa:document.getElementById('sWa').value,google:document.getElementById('sGoogle').value})); alert('Links Update Ho Gaye!');}
+function deleteSocial(){localStorage.removeItem('one_social'); renderAll();}
+function renderStampList(){let a=getStampOffers(); document.getElementById('stampList').innerHTML=a.map((x,i)=>'<div class="cust"><b>'+x.stamps+' Stamp = '+x.off+'</b><p>'+x.desc+'<br>Expiry: '+x.exp+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateStamp('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delStamp('+i+')">DELETE</button></div>').join('');}
+function addStampOffer(){let s=document.getElementById('stStamp').value, o=document.getElementById('stOff').value; if(!s||!o) return alert('Stamp aur Offer bharo'); let a=getStampOffers(); a.push({stamps:parseInt(s),off:o,desc:document.getElementById('stDesc').value||'',exp:document.getElementById('stExp').value||''}); localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
+function updateStamp(i){let a=getStampOffers(); let x=a[i]; let o=prompt('Offer Update karo',x.off); if(o===null) return; x.off=o; localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
+function delStamp(i){let a=getStampOffers(); a.splice(i,1); localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
+function saveUPI(){localStorage.setItem('one_upi',JSON.stringify({id:document.getElementById('upiIn').value,name:document.getElementById('upiName').value})); alert('UPI Update Ho Gaya!');}
+function deleteUPI(){localStorage.removeItem('one_upi');}
+function addPayment(){let n=document.getElementById('payName').value.trim(), amt=document.getElementById('payAmt').value; if(!n||!amt) return alert('Naam aur Paisa bharo'); let pays=getPays(); pays.unshift({name:n,amt:parseInt(amt),chai:1,stamp:Math.floor(parseInt(amt)/50),date:new Date().toLocaleString('en-IN'),ts:Date.now()}); localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList(); renderAll();}
+function renderPayList(){let pays=getPays(); document.getElementById('payList').innerHTML=pays.length?pays.map((p,i)=>'<div class="cust"><b>'+p.name+' - ₹'+p.amt+'</b><p>Stamp: '+p.stamp+'<br>'+p.date+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updatePay('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delPay('+i+')">DELETE</button></div>').join(''):'<p class="small">Koi payment nahi</p>';}
+function updatePay(i){let pays=getPays(); let p=pays[i]; let nn=prompt('Naam Update karo',p.name); if(nn===null) return; p.name=nn; localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList();}
+function delPay(i){let pays=getPays(); pays.splice(i,1); localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList();}
+function saveReward(){localStorage.setItem('one_reward',JSON.stringify({r10:document.getElementById('r10Off').value,r10Exp:document.getElementById('r10Exp').value,r15:document.getElementById('r15Off').value,r15Exp:document.getElementById('r15Exp').value})); alert('Rewards Update Ho Gaye!');}
+function renderList(){let users=getUsers(); let arr=Object.values(users); let q=(document.getElementById('searchIn')?.value||'').toLowerCase(); if(q) arr=arr.filter(u=>(u.name+' '+u.mob).toLowerCase().includes(q)); document.getElementById('custList').innerHTML=arr.map(u=>'<div class="cust"><b>'+u.name+' • '+u.id+'</b><p>Mobile: '+u.mob+'<br>Stamp: '+(u.total||0)+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateCust(\''+u.mob+'\')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delCust(\''+u.mob+'\')">DELETE</button></div>').join('');}
+function updateCust(mob){let users=getUsers(); let u=users[mob]; let nn=prompt('Naam Update karo',u.name); if(nn===null) return; u.name=nn; localStorage.setItem('one_users',JSON.stringify(users)); renderList();}
+function delCust(mob){let users=getUsers(); delete users[mob]; localStorage.setItem('one_users',JSON.stringify(users)); renderAll();}
+</script>
+</body>
+</html>

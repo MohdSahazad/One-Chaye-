@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Chaye - Stamp Card</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#FFF8ED;padding-bottom:90px}
+.hidden{display:none!important}
+.topbar{background:#2B1600;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.topbar b{font-size:19px}.topbar b span{color:#FF6B00}
+.menuBtn{background:#FF6B00;color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:800;cursor:pointer}
+.notice{background:#FFD700;color:#2B1600;overflow:hidden;white-space:nowrap;padding:9px 0;font-weight:800;font-size:13px;border-bottom:2px solid #FF6B00}
+.notice span{display:inline-block;padding-left:100%;animation:move 18s linear infinite}
+@keyframes move{to{transform:translateX(-100%)}}
+.wrap{padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 12px #0001;margin-bottom:14px;border:1px solid #FFE0C2}
+.center{text-align:center}.logo{width:80px;height:80px;background:#FF6B00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 8px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px;font-size:14px}
+.btn{width:100%;background:#FF6B00;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:800;margin-top:12px;font-size:15px;cursor:pointer}
+.btn2{background:#2B1600}.btnG{background:#25D366}.small{font-size:12px;color:#555;text-align:center;margin-top:10px;line-height:1.5}.link{color:#FF6B00;font-weight:700;cursor:pointer}
+.month{margin-top:12px}.month b{font-size:14px;display:flex;justify-content:space-between}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.stamp{aspect-ratio:1;background:#FFF2DF;border:2px dashed #FFB877;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stamp.active{background:#FF6B00;border:2px solid #FF6B00;color:#fff}
+.offer{background:#FFF0DE;border-radius:14px;padding:12px;margin-top:10px}.offer b{color:#FF6B00}
+.menuRow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px dashed #eee}
+.menuRow b{color:#FF6B00}.tag{font-size:10px;background:#FFF0DE;color:#FF6B00;padding:3px 7px;border-radius:20px;font-weight:700}
+.scanBox{border:2px dashed #FF6B00;border-radius:18px;padding:30px 16px;text-align:center;background:#FFF7ED}
+.success{background:#E8F9EE;border:1px solid #25D366;border-radius:14px;padding:16px;text-align:center;margin-top:12px}.success .tick{font-size:44px}
+.dp{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#FFE0C2;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto;overflow:hidden;cursor:pointer}.dp img{width:100%;height:100%;object-fit:cover}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #eee;z-index:20}
+.bottom button{border:0;background:#fff;padding:10px 2px;font-size:11px;cursor:pointer;color:#888}.bottom button.active{color:#FF6B00;font-weight:800}.bottom button div{font-size:20px}
+.follow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.follow a{text-decoration:none;background:#fff;border:1px solid #FFE0C2;border-radius:12px;padding:12px;text-align:center;color:#222;font-size:13px;font-weight:700}
+.popup{position:fixed;inset:0;background:#0008;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.popupBox{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:85vh;overflow:auto}
+.filter{display:flex;gap:8px;margin:12px 0;overflow:auto}
+.filter button{border:1px solid #FFD9B0;background:#FFF8ED;padding:7px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.filter button.active{background:#FF6B00;color:#fff}
+.qrBox{background:#fff;border:2px solid #25D366;border-radius:16px;padding:16px;text-align:center;margin-top:12px}
+.qrBox img{width:190px;height:190px}
+.chaiBtn{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.chaiBtn button{padding:12px 0;border:1px solid #FF6B00;background:#fff;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer}
+.chaiBtn button.active{background:#FF6B00;color:#fff}
+.rewardCard{display:flex;gap:12px;background:#fff;border:1px solid #FFE0C2;border-radius:16px;padding:12px;margin-top:12px;align-items:center}
+.rewardBadge{width:72px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:19px;line-height:1.1;flex-shrink:0;color:#fff}
+.badgeRed{background:#D92B2B}.badgeYellow{background:#FFD93D;color:#8A4B00}
+.rewardCard h4{font-size:14px;line-height:1.3}.rewardCard p{font-size:11px;color:#888;margin-top:4px}.rewardCard .expiry{font-size:11px;font-weight:700;color:#333;text-align:right}
+.congrats{background:#FFF0DE;border-radius:12px;padding:12px;text-align:center;margin-top:12px}
+.congrats b{font-size:15px}.congrats p{font-size:12px;color:#D92B2B;font-weight:700;margin-top:4px;line-height:1.5}
+.stamp15{aspect-ratio:1;background:#fff;border:2px dashed #E8C9B0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;color:#B99A7A;font-weight:700}
+.stamp15.done{background:#7A0A0A;border:2px solid #7A0A0A;color:#fff}
+.stamp15.gift{border:2px dashed #FF9A9A;background:#FFF5F5}
+.stamp15.gift.done{background:#FF6B00;border:2px solid #FF6B00;color:#fff}
+.stamp15 small{font-size:9px}
+.profileRow{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed #eee;font-size:14px}
+.profileRow b{color:#FF6B00}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<button class="menuBtn" onclick="openMenu()">☰ MENU</button>
+<b id="brandTop">ONE CHAYE</b>
+<small id="topUser" style="background:#FF6B00;padding:4px 8px;border-radius:20px;font-size:11px">Guest</small>
+</div>
+<div class="notice"><span id="noticeTxt">📢 ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026 ☕</span></div>
+
+<div class="wrap">
+<div id="authBox" class="card">
+<div class="center"><div class="logo" id="brandLogo">☕</div><h2 id="brandNameH">One Chaye</h2><p class="small">Signup / Login karke apna Stamp Card banao</p></div>
+<div id="loginForm"><input id="lMob" placeholder="Mobile Number - 10 ank" maxlength="10" type="tel"><input id="lPass" placeholder="Password" type="password"><button class="btn" onclick="doLogin()">LOGIN</button><p class="small"><span class="link" onclick="showForm('forgot')">Password bhul gaye?</span> • <span class="link" onclick="showForm('signup')">Naya Signup</span></p></div>
+<div id="signupForm" class="hidden"><input id="sName" placeholder="Customer Name"><input id="sMob" placeholder="Mobile Number - 10 ank" maxlength="10" type="tel"><input id="sPass" placeholder="Password banao" type="password"><button class="btn" onclick="doSignup()">SIGNUP - OTP BHEJO</button><p class="small"><span class="link" onclick="showForm('login')">Pehle se account hai? Login karo</span></p></div>
+<div id="otpForm" class="hidden"><p class="small" id="otpInfo"></p><input id="otpIn" placeholder="4 ank OTP dalo" maxlength="4" type="tel"><button class="btn" onclick="verifyOTP()">VERIFY & SIGNUP</button></div>
+<div id="forgotForm" class="hidden"><input id="fMob" placeholder="Mobile Number" maxlength="10" type="tel"><input id="fPass" placeholder="Naya Password" type="password"><button class="btn" onclick="doReset()">RESET PASSWORD</button><p class="small"><span class="link" onclick="showForm('login')">Wapas Login pe jao</span></p></div>
+</div>
+
+<div id="page-home">
+<div class="card center"><div class="logo" id="brandLogo2">☕</div><h2 id="brandNameH2">ONE CHAYE</h2><p class="small" id="brandTag">Ek Chaye, Ek Stamp, Ek Free Chai • Nagpur</p>
+<p style="margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b id="homeName">Guest</b> • <span id="homeId" style="color:#FF6B00">ONE -----</span></p>
+<p class="small" id="homeProgress">Login karo, stamp dekho</p><button class="btn" onclick="openMenu()">📋 FULL MENU DEKHO</button></div>
+
+<div class="card"><h3>🎁 Rewards</h3><div id="rewardCardsHome"></div></div>
+
+<div class="card"><h3>🏆 STAMP CARD</h3><p class="small" id="homeStampInfo" style="text-align:left">Total Stamp: 0</p><div class="stamps" id="homeStamps"></div>
+<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="homeCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
+</div>
+
+<div class="card"><h3>🔗 Follow & Review</h3><div class="follow"><a id="linkInsta" href="https://www.instagram.com/mohd_sahazad_official" target="_blank">📸<br>Instagram</a><a id="linkWa" href="https://wa.me/916260483922" target="_blank">💬<br>WhatsApp<br><small id="waTxt">6260483922</small></a></div><a id="linkGoogle" href="https://www.google.com/maps/search/One+Chaye+Nagpur" target="_blank" style="display:block;text-align:center;background:#FF6B00;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:10px;font-weight:800">⭐ Google pe Review Do - WAITING</a></div>
+</div>
+
+<div id="page-stamps" class="hidden"><div class="card"><h3>📅 Pure Year - Stamp Card</h3><p class="small" style="text-align:left" id="stampPageInfo">Total: 0</p><div id="yearBox"></div>
+<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="stampCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
+</div></div>
+
+<div id="page-scanner" class="hidden"><div class="card"><h3>📷 Scan QR</h3>
+<div class="qrBox"><h3>💰 Payment QR - UPI</h3><img id="payQR" src=""><p class="small">Pehle paisa dalo, fir Payment App kholo.<br>Payment karne ke baad hi stamp milega.</p>
+<p class="small" id="upiTxt" style="color:red">UPI ID - WAITING</p></div>
+
+<div style="margin-top:14px">
+<h3>💰 Kitna Payment Karna Hai?</h3>
+<input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()">
+<p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p>
+<a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a>
+<button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - VERIFY KARO</button>
+<p class="small">Payment App me payment karke wapas aao, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p>
+</div>
+<div id="scanResult"></div>
+</div></div>
+
+<div id="page-rewards" class="hidden"><div class="card"><h3>🎁 Rewards</h3><p class="small" style="text-align:left" id="rewardInfo">Total Stamp: 0</p><div id="rewardCardsPage"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="rewardCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
+
+<div id="page-profile" class="hidden"><div class="card center"><div class="dp" id="dpBox" onclick="document.getElementById('dpIn').click()">👤</div><input type="file" id="dpIn" accept="image/*" class="hidden" onchange="uploadDP(event)"><p class="small" style="color:#FF6B00">DP Badlo - Click Karo</p><h3 id="pName" style="margin-top:10px">Guest</h3><p class="small">User ID: <b id="pId" style="color:#FF6B00">-</b><br>Mobile: <span id="pMob">-</span></p><button class="btn btn2" onclick="logout()">LOGOUT</button></div>
+<div class="card"><h3>💰 Payment & Stamp Details</h3>
+<div class="profileRow"><span>Customer Name</span><b id="payName">-</b></div>
+<div class="profileRow"><span>Payment Name</span><b id="payUPIName">One Chaye</b></div>
+<div class="profileRow"><span>Stamp Offer</span><b id="payOffer">10 Stamp = 20% OFF</b></div>
+<div class="profileRow"><span>Total Stamp</span><b id="payTotal">0</b></div>
+<div class="profileRow"><span>Next Offer Se Door</span><b id="payAway">10 door</b></div>
+<div class="congrats"><b>🎉 Congratulations 🎉</b><p id="profileCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div>
+</div></div>
+</div>
+
+<div id="menuPopup" class="popup hidden" onclick="if(event.target==this)closeMenu()">
+<div class="popupBox">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>📋 One Chaye Menu</h2><button onclick="closeMenu()" style="border:0;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button></div>
+<div class="filter" id="filterBox"></div>
+<div id="menuList"></div>
+<p class="small">Menu Data - Admin se manage hota hai.</p>
+</div></div>
+
+<div class="bottom">
+<button class="active" onclick="showPage('home',this)"><div>🏠</div>Home</button>
+<button onclick="showPage('stamps',this)"><div>☕</div>Stamps</button>
+<button onclick="showPage('scanner',this)"><div>📷</div>Scan QR</button>
+<button onclick="showPage('rewards',this)"><div>🎁</div>Rewards</button>
+<button onclick="showPage('profile',this)"><div>👤</div>Profile</button>
+</div>
+
+<script>
+let DEFAULT_MENU=[
+{id:1, name:"Kulhad Chai", price:20, type:"Chai", tag:"BEST SELLER"},
+{id:2, name:"Masala Chai", price:25, type:"Chai", tag:"HOT"},
+{id:3, name:"Adrak Elaichi Chai", price:30, type:"Chai", tag:"SPECIAL"},
+{id:4, name:"Kesar Chai", price:40, type:"Chai", tag:"PREMIUM"},
+{id:5, name:"Cold Coffee", price:60, type:"Cold", tag:"COLD"},
+{id:6, name:"Bun Maska", price:40, type:"Snacks", tag:"WITH CHAI"},
+{id:7, name:"Biscuit - 2 pc", price:15, type:"Snacks", tag:""},
+{id:8, name:"Vada Pav", price:25, type:"Snacks", tag:""}
+];
+let menuArray = JSON.parse(localStorage.getItem('one_menu')||'null') || DEFAULT_MENU;
+let users = JSON.parse(localStorage.getItem('one_users')||'{}');
+let cur = localStorage.getItem('one_cur')||'';
+let tempUser=null, tempOTP='';
+let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let pendingAmt=0;
+
+function loadAdminData(){
+let notice=localStorage.getItem('one_notice');
+if(notice) document.getElementById('noticeTxt').innerText='📢 '+notice;
+let brand=JSON.parse(localStorage.getItem('one_brand')||'null');
+if(brand){
+document.getElementById('brandTop').innerText=brand.name;
+document.getElementById('brandNameH').innerText=brand.name;
+document.getElementById('brandNameH2').innerText=brand.name;
+// DP / LOGO FIX - Dono jagah photo lagega
+let logoHTML = brand.logoImg ? '<img src="'+brand.logoImg+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : (brand.logo||'☕');
+document.getElementById('brandLogo').innerHTML=logoHTML;
+let logo2=document.getElementById('brandLogo2');
+if(logo2) logo2.innerHTML=logoHTML;
+document.getElementById('brandTag').innerText=brand.tag||'';
+}
+let soc=JSON.parse(localStorage.getItem('one_social')||'null');
+if(soc){
+if(soc.insta) document.getElementById('linkInsta').href=soc.insta;
+if(soc.wa){document.getElementById('linkWa').href='https://wa.me/91'+soc.wa; document.getElementById('waTxt').innerText=soc.wa;}
+if(soc.google) document.getElementById('linkGoogle').href=soc.google;
+}
+let upi=JSON.parse(localStorage.getItem('one_upi')||'null');
+let upiId=upi?upi.id:'6260483922@upi'; let upiName=upi?upi.name:'One Chaye';
+let amt=document.getElementById('payAmtIn')?parseInt(document.getElementById('payAmtIn').value||'0'):0;
+let payData='upi://pay?pa='+upiId+'&pn='+encodeURIComponent(upiName)+'&cu=INR'+(amt>0?'&am='+amt:'');
+document.getElementById('payQR').src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(payData);
+document.getElementById('upiLink').href=payData;
+document.getElementById('upiTxt').innerText='UPI: '+upiId+' - '+upiName;
+document.getElementById('payUPIName').innerText=upiName;
+let offers=JSON.parse(localStorage.getItem('one_stampOffers')||'null');
+let rew=JSON.parse(localStorage.getItem('one_reward')||'null');
+let offerList=offers||[{stamps:10,off:'20% OFF',desc:'Get 20% OFF on your 10th Bill',exp:'24 Oct'},{stamps:15,off:'50% OFF',desc:'Get 50% OFF on your 15th Bill',exp:'24 Oct'}];
+if(rew){ offerList=[{stamps:10,off:rew.r10,desc:'Get '+rew.r10+' on your 10th Bill',exp:rew.r10Exp},{stamps:15,off:rew.r15,desc:'Get '+rew.r15+' on your 15th Bill',exp:rew.r15Exp}]; }
+let html=offerList.map((o,i)=>'<div class="rewardCard"><div class="rewardBadge '+(i===0?'badgeRed':'badgeYellow')+'">'+o.off.replace(' ','<br>')+'</div><div style="flex:1"><h4>'+o.desc+'</h4><p>'+o.stamps+' STAMPS • <span class="collect" data-s="'+o.stamps+'">Collect '+o.stamps+' more</span></p></div><div class="expiry">'+o.exp+'<br>Expiry</div></div>').join('');
+document.getElementById('rewardCardsHome').innerHTML=html;
+document.getElementById('rewardCardsPage').innerHTML=html;
+window._offerList=offerList;
+}
+loadAdminData();
+class StampNode{ constructor(date){ this.date=date; this.next=null; } }
+class StampLinkedList{
+ constructor(){ this.head=null; this.size=0; }
+ add(date){ let n=new StampNode(date); if(!this.head){this.head=n} else { let c=this.head; while(c.next) c=c.next; c.next=n } this.size++; }
+ toArray(){ let arr=[]; let c=this.head; while(c){arr.push(c.date); c=c.next} return arr; }
+}
+function saveUsers(){localStorage.setItem('one_users',JSON.stringify(users))}
+function showForm(t){['loginForm','signupForm','otpForm','forgotForm'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(t+'Form').classList.remove('hidden')}
+function showPage(p,btn){
+loadAdminData();
+if(!cur && p!=='home'){alert('Pehle Login / Signup karo'); return}
+['home','stamps','scanner','rewards','profile'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));
+document.getElementById('page-'+p).classList.remove('hidden');
+document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active');
+if(p==='stamps')renderYear(); if(p==='rewards')renderRewards(); if(p==='profile')renderProfile();
+}
+function doSignup(){let n=document.getElementById('sName').value.trim(), m=document.getElementById('sMob').value.trim(), pw=document.getElementById('sPass').value.trim(); if(!n||m.length!==10||!pw) return alert('Sahi bharo'); if(users[m]) return alert('Ye number Already Signed hai. Login karo.'); tempOTP=String(Math.floor(1000+Math.random()*9000)); tempUser={name:n,mob:m,pass:pw,id:'ONE'+Math.floor(10000+Math.random()*89999),stamps:{},total:0,dp:'',created:Date.now()}; document.getElementById('otpInfo').innerText='DEMO OTP: '+tempOTP; showForm('otp');}
+function verifyOTP(){if(document.getElementById('otpIn').value!==tempOTP) return alert('Galat OTP'); users[tempUser.mob]=tempUser; saveUsers(); cur=tempUser.mob; localStorage.setItem('one_cur',cur); alert('Signup ho gaya! ID: '+tempUser.id); afterLogin();}
+function doLogin(){let m=document.getElementById('lMob').value.trim(), p=document.getElementById('lPass').value.trim(); if(!users[m]) return alert('Signup nahi hai'); if(users[m].pass!==p) return alert('Galat Password'); cur=m; localStorage.setItem('one_cur',cur); afterLogin();}
+function doReset(){let m=document.getElementById('fMob').value.trim(), p=document.getElementById('fPass').value.trim(); if(!users[m]) return alert('Signup nahi hai'); users[m].pass=p; saveUsers(); alert('Password Reset ho gaya'); showForm('login');}
+function logout(){cur=''; localStorage.removeItem('one_cur'); location.reload()}
+function afterLogin(){document.getElementById('authBox').classList.add('hidden'); let u=users[cur]; document.getElementById('topUser').innerText=u.name; document.getElementById('homeName').innerText=u.name; document.getElementById('homeId').innerText=u.id; renderAll();}
+function todayKey(){let d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function calcStamp(){
+let amt=parseInt(document.getElementById('payAmtIn').value||'0');
+pendingAmt=amt;
+let stamps=Math.floor(amt/50);
+document.getElementById('payAmtTxt').innerText='₹'+amt;
+if(amt<50) document.getElementById('calcTxt').innerText='₹50 se kam hai - Stamp nahi milega. ₹50 dalo.';
+else document.getElementById('calcTxt').innerText='₹'+amt+' payment pe '+stamps+' Stamp milega! ( '+amt+' / 50 = '+stamps+' )';
+loadAdminData();
+}
+function checkAmt(){
+let amt=parseInt(document.getElementById('payAmtIn').value||'0');
+if(!cur) {alert('Pehle Login karo'); return false;}
+if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
+pendingAmt=amt; return true;
+}
+function verifyPayment(){
+let u=users[cur]; if(!u) return alert('Pehle Login karo');
+let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0');
+if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega.');
+let stamps=Math.floor(amt/50);
+let base=todayKey();
+for(let i=0;i<stamps;i++){ let key=base+'-'+Date.now()+'-'+i+'-'+Math.random(); u.stamps[key]=1; }
+u.total=Object.keys(u.stamps).length; saveUsers();
+let pays=JSON.parse(localStorage.getItem('one_payments')||'[]');
+pays.unshift({name:u.name,amt:amt,chai:stamps,stamp:stamps,date:new Date().toLocaleString('en-IN'),ts:Date.now()});
+localStorage.setItem('one_payments',JSON.stringify(pays));
+document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'</p></div>';
+document.getElementById('payAmtIn').value=''; pendingAmt=0; calcStamp(); renderAll();
+}
+function stampHTML(total){
+let h='';
+for(let i=1;i<=15;i++){
+let isGift=(i===10||i===15);
+let done=i<=total;
+if(isGift) h+='<div class="stamp15 gift '+(done?'done':'')+'">🎁<small>'+i+'</small></div>';
+else if(done) h+='<div class="stamp15 done">✓</div>';
+else h+='<div class="stamp15">'+i+'</div>';
+}
+return h;
+}
+function congratsText(total){
+let list=window._offerList||[];
+let first=list[0]; let second=list[1];
+if(second && total>=(second.stamps||15)) return "You're 0 stamps away - "+(second.off||'50% OFF')+" Mil Gaya! (Valid till "+(second.exp||'15 Dec, 2026')+")";
+if(first && total>=(first.stamps||10)) return "You're "+((second?second.stamps:15)-total)+" stamps away from "+(second?second.desc:'Get 50% OFF on your 15th Bill')+" (Valid till "+(second?second.exp:'15 Dec, 2026')+")";
+return "You're "+((first?first.stamps:10)-total)+" stamps away from "+(first?first.desc:'Get 20% OFF on your 10th Bill')+" (Valid till "+(first?first.exp:'15 Dec, 2026')+")";
+}
+function renderAll(){
+let u=users[cur]; if(!u) return; let total=u.total||0;
+loadAdminData();
+document.getElementById('homeProgress').innerText='Total Stamp: '+total+' / 15 Stamps';
+document.getElementById('homeStampInfo').innerText=total+' of 15 Stamps';
+document.getElementById('homeStamps').innerHTML=stampHTML(total>15?15:total);
+document.getElementById('homeCongratsTxt').innerText=congratsText(total);
+document.querySelectorAll('.collect').forEach(el=>{let s=parseInt(el.dataset.s); el.innerText=total>=s?'✅ Mil Gaya!':'Collect '+(s-total)+' more';});
+}
+function renderYear(){
+let u=users[cur]; let total=u.total||0; document.getElementById('stampPageInfo').innerText=total+' of 15 Stamps';
+document.getElementById('stampCongratsTxt').innerText=congratsText(total);
+let box=document.getElementById('yearBox'); box.innerHTML=''; months.forEach((mn,mi)=>{let count=Object.keys(u.stamps||{}).filter(k=>parseInt(k.split('-')[1])===mi+1).length; let div=document.createElement('div'); div.className='month'; div.innerHTML='<b>'+mn+' <span>'+count+' Stamp</span></b><div class="stamps">'+stampHTML(count>15?15:count)+'</div>'; box.appendChild(div);});
+}
+function renderRewards(){let u=users[cur]; let t=u.total||0; document.getElementById('rewardInfo').innerText='Total Stamp: '+t+' / 15'; document.getElementById('rewardCongratsTxt').innerText=congratsText(t); loadAdminData(); document.querySelectorAll('.collect').forEach(el=>{let s=parseInt(el.dataset.s); el.innerText=t>=s?'✅ Mil Gaya!':'Collect '+(s-t)+' more';});}
+function renderProfile(){
+let u=users[cur]; if(!u) return; document.getElementById('pName').innerText=u.name; document.getElementById('pId').innerText=u.id; document.getElementById('pMob').innerText=u.mob;
+// DP FIX - Agar photo hai toh dikhega, nahi toh 👤
+if(u.dp) document.getElementById('dpBox').innerHTML='<img src="'+u.dp+'">'; else document.getElementById('dpBox').innerHTML='👤';
+let t=u.total||0;
+document.getElementById('payName').innerText=u.name;
+document.getElementById('payOffer').innerText=t>=15?'50% OFF Mil Gaya!':t>=10?'20% OFF Mil Gaya! - 50% OFF ke liye '+(15-t)+' baki':'10 Stamp = 20% OFF';
+document.getElementById('payTotal').innerText=t+' / 15 Stamps';
+document.getElementById('payAway').innerText=t>=15?'0 - Sab Offer Mil Gaye!':t>=10?(15-t)+' door - 50% OFF se':(10-t)+' door - 20% OFF se';
+document.getElementById('profileCongratsTxt').innerText=congratsText(t);
+}
+function uploadDP(e){
+if(!cur) return alert('Pehle Login karo');
+let f=e.target.files[0]; if(!f) return;
+let r=new FileReader();
+r.onload=()=>{users[cur].dp=r.result; saveUsers(); document.getElementById('dpBox').innerHTML='<img src="'+r.result+'">';};
+r.readAsDataURL(f);
+e.target.value='';
+}
+let curFilter='All';
+function openMenu(){loadAdminData(); menuArray=JSON.parse(localStorage.getItem('one_menu')||'null')||DEFAULT_MENU; document.getElementById('menuPopup').classList.remove('hidden'); renderMenu();}
+function closeMenu(){document.getElementById('menuPopup').classList.add('hidden');}
+function renderMenu(){
+let types=['All',...new Set(menuArray.map(m=>m.type))];
+document.getElementById('filterBox').innerHTML=types.map(t=>'<button class="'+(t===curFilter?'active':'')+'" onclick="setFilter(\''+t+'\')">'+t+'</button>').join('');
+let list=curFilter==='All'?menuArray:menuArray.filter(m=>m.type===curFilter);
+document.getElementById('menuList').innerHTML=list.map(m=>'<div class="menuRow"><span>'+m.name+' '+(m.tag?'<span class="tag">'+m.tag+'</span>':'')+'</span><b>₹'+m.price+'</b></div>').join('');
+}
+function setFilter(t){curFilter=t; renderMenu();}
+if(cur && users[cur]) afterLogin(); else showForm('login');
+</script>
+</body>
+</html>

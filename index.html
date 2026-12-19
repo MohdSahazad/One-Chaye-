@@ -202,6 +202,7 @@ if(utr.length<10){alert('UTR chhota hai'); return;}
 let stamps=Math.floor(amt/50);
 alert('5. Stamp Banega: '+stamps);
 let base=todayKey();
+  if(!u.stamps) u.stamps={};
 for(let i=0;i<stamps;i++){ let key=safeKey(base,i); u.stamps[key]=1; }
 u.total=Object.keys(u.stamps).length;
 alert('6. Firebase me User Save ho raha hai...');

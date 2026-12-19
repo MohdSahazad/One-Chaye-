@@ -61,6 +61,7 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 </style>
 </head>
 <body>
+  <button onclick="testFirebase()" style="background:red;color:#fff;padding:10px;width:100%;font-weight:800">🔴 TEST - FIREBASE CHECK KARO</button>
 <div class="topbar"><button class="menuBtn" onclick="openMenu()">☰ MENU</button><b id="brandTop">ONE CHAYE</b><small id="topUser" style="background:#FF6B00;padding:4px 8px;border-radius:20px;font-size:11px">Guest</small></div>
 <div class="notice"><span id="noticeTxt">📢 ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026 ☕</span></div>
 <div class="wrap">
@@ -85,6 +86,12 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 <div id="menuPopup" class="popup hidden" onclick="if(event.target==this)closeMenu()"><div class="popupBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>📋 One Chaye Menu</h2><button onclick="closeMenu()" style="border:0;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button></div><div class="filter" id="filterBox"></div><div id="menuList"></div><p class="small">Menu Data - Admin se manage hota hai.</p></div></div>
 <div class="bottom"><button class="active" onclick="showPage('home',this)"><div>🏠</div>Home</button><button onclick="showPage('stamps',this)"><div>☕</div>Stamps</button><button onclick="showPage('scanner',this)"><div>📷</div>Scan QR</button><button onclick="showPage('rewards',this)"><div>🎁</div>Rewards</button><button onclick="showPage('profile',this)"><div>👤</div>Profile</button></div>
 <script>
+  function testFirebase(){
+alert('Test Dab Gaya...');
+db.ref(ROOT+'/test').set({time:Date.now(),msg:'Test Ho Gaya'})
+.then(()=>{alert('FIREBASE KAAM KAR RAHA HAI ✅ - Ab Verify bhi chalega');})
+.catch((e)=>{alert('FIREBASE ERROR: '+e.message);});
+  }
 const firebaseConfig = { apiKey: "AIzaSyCg-vFZSM_w7bSsf74sW_vZnEqiy9A6Eiw", authDomain: "sahazad-foods.firebaseapp.com", databaseURL: "https://sahazad-foods-default-rtdb.firebaseio.com", projectId: "sahazad-foods", storageBucket: "sahazad-foods.firebasestorage.app", messagingSenderId: "1032514899658", appId: "1:1032514899658:web:26e9dd8533f217c3d7ae33", measurementId: "G-2HL0RLD904" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();

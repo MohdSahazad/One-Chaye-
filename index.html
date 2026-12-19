@@ -250,31 +250,51 @@ if(amt<50) document.getElementById('calcTxt').innerText='₹50 se kam hai - Stam
 else document.getElementById('calcTxt').innerText='₹'+amt+' payment pe '+stamps+' Stamp milega! ( '+amt+' / 50 = '+stamps+' )';
 loadAdminData();
 }
+// FIX - Payment App se wapas aane pe Amount / UTR bhoolega nahi
 function checkAmt(){
 let amt=parseInt(document.getElementById('payAmtIn').value||'0');
-if(!cur) {alert('Pehle Login karo'); return false;}
+if(!cur){alert('Pehle Login karo'); return false;}
 if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
-pendingAmt=amt; return true;
+pendingAmt=amt;
+// Yaad rakhne ke liye save karo - wapas aane pe kaam aayega
+localStorage.setItem('one_pending_amt',amt);
+return true;
 }
-// ===== VERIFY - UTR KE SAATH - FIREBASE ME SAVE =====
 function verifyPayment(){
-let u=users[cur]; if(!u) return alert('Pehle Login karo');
-let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0');
-if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega.');
+alert('Verify Button Dab Gaya - Check ho raha hai...');
+let u=users[cur];
+if(!u){alert('Pehle Login karo - Dobara Login karo, fir Verify dabao.'); return;}
+// Agar Amount bhool gaya hai toh yaad wala lo
+let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0')||parseInt(localStorage.getItem('one_pending_amt')||'0');
+alert('Amount mila: ₹'+amt);
+if(amt<50){alert('₹50 ya usse zyada payment karo. Amount dobara dalo: '+amt); return;}
 let utr=document.getElementById('utrIn')?document.getElementById('utrIn').value.trim():'';
-if(utr.length<10) return alert('UTR Number dalo, bina UTR ke Verify nahi hoga. Payment History me dekho.');
+if(utr.length<10){alert('UTR Number dalo - 10 ank se kam hai: '+utr.length); return;}
 let stamps=Math.floor(amt/50);
 let base=todayKey();
 for(let i=0;i<stamps;i++){ let key=base+'-'+Date.now()+'-'+i+'-'+Math.random(); u.stamps[key]=1; }
 u.total=Object.keys(u.stamps).length;
-db.ref(ROOT+'/users/'+cur).set(u);
+alert(stamps+' Stamp jodne ja raha hu - Firebase me save ho raha hai...');
+db.ref(ROOT+'/users/'+cur).set(u).then(()=>{
+alert('User Save Ho Gaya!');
 let pk=db.ref(ROOT+'/payments').push().key;
-db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
+return db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
+}).then(()=>{
 let pendKey=db.ref(ROOT+'/pending').push().key;
-db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'});
-document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>UTR: '+utr+'<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'<br><small>Admin ke paas bhi UTR ke saath gaya hai.</small></p></div>';
-document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; calcStamp(); renderAll();
+return db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'});
+}).then(()=>{
+document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>UTR: '+utr+'<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'</p></div>';
+document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; localStorage.removeItem('one_pending_amt'); calcStamp(); renderAll();
+alert('HO GAYA! Stamp lag gaya! Ab Admin me check karo.');
+}).catch((err)=>{
+alert('Firebase Error: '+err.message);
+});
 }
+// Wapas aane pe Amount yaad karke bhar do
+window.addEventListener('load',()=>{
+let savedAmt=localStorage.getItem('one_pending_amt');
+if(savedAmt && document.getElementById('payAmtIn')){document.getElementById('payAmtIn').value=savedAmt; pendingAmt=parseInt(savedAmt); calcStamp();}
+});
 function stampHTML(total){
 let h='';
 for(let i=1;i<=15;i++){

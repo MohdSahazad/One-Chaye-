@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>One Chaye - Admin Panel</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{background:#111;padding:14px;padding-bottom:40px}
@@ -27,13 +29,12 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 h3{font-size:16px}
 .todayBox{background:#FFF0DE;border:2px solid #FF6B00;border-radius:14px;padding:14px;margin-top:14px}
 .todayBox b{font-size:18px}
-/* YOUTUBE JAISA LOGO - GOL */
 .logoBox{width:110px;height:110px;border-radius:50%;background:#FFE0C2;display:flex;align-items:center;justify-content:center;font-size:50px;margin:10px auto;overflow:hidden;border:3px solid #FF6B00;cursor:pointer}
 .logoBox img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
-<div class="top"><h1>☕ ONE CHAYE - ADMIN</h1><p>Alag Page</p></div>
+<div class="top"><h1>☕ ONE CHAYE - ADMIN</h1><p>Alag Page - Firebase Live</p></div>
 <div id="loginBox" class="card"><h2>Admin Login</h2><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="adminLogin()">LOGIN</button><p class="small">Demo Password: <b>admin123</b></p></div>
 <div id="adminBox" class="hidden">
 <div class="todayBox"><b>📅 Aaj Ka Hisab - <span id="todayDate"></span></b><p style="margin-top:8px;font-size:14px">🆕 Aaj Naye Customer: <b id="todayCust" style="color:#FF6B00">0</b></p><p style="font-size:14px">💰 Aaj Ka Payment: <b id="todayPay" style="color:#25D366">₹0</b></p><p style="font-size:14px">☕ Aaj Ke Stamp: <b id="todayStamp">0</b></p></div>
@@ -46,12 +47,11 @@ h3{font-size:16px}
 <button onclick="showTab('stamp',this)">🎁 Stamp / Offer</button>
 <button onclick="showTab('qr',this)">💰 Scan QR / UPI</button>
 <button onclick="showTab('reward',this)">🏆 Rewards</button>
+<button onclick="showTab('pending',this)">⏳ Pending Payment - UTR</button>
 <button onclick="showTab('cust',this)">👥 Customer</button>
-<button onclick="showTab('pay',this)">🧾 Payment History</button>
+<button onclick="showTab('pay',this)">🧾 Payment History - UTR</button>
 </div>
 <div id="tab-notice" class="card"><h3>📢 Notice Manage</h3><textarea id="noticeIn" rows="3"></textarea><button class="btn" onclick="saveNotice()">UPDATE NOTICE</button></div>
-
-<!-- BRAND - LOGO PHOTO WALA FIX -->
 <div id="tab-brand" class="card hidden"><h3>🏷️ Name / Logo Photo - YouTube Jaisa</h3>
 <p class="small">Logo pe click karo, apni photo / apna banaya logo select karo. Gol me, same size me dikhega.</p>
 <label><div class="logoBox" id="logoPreview">☕</div><input type="file" id="logoIn" accept="image/*" class="hidden" onchange="uploadLogo(event)"><p class="small" style="color:#FF6B00;font-weight:700">📷 LOGO PHOTO BADLO - CLICK KARO</p></label>
@@ -61,88 +61,124 @@ h3{font-size:16px}
 <button class="btn" onclick="saveBrand()">UPDATE BRAND</button>
 <button class="btn btnR" onclick="deleteLogo()">LOGO PHOTO HATAO - EMOJI WAPAS LAO</button>
 </div>
-
 <div id="tab-menu" class="card hidden"><h3>📋 Menu Manage</h3><input id="mName" placeholder="Item Name"><input id="mPrice" type="number" placeholder="Price"><input id="mType" placeholder="Type"><input id="mTag" placeholder="Tag"><button class="btn" onclick="addMenu()">+ MENU ADD KARO</button><div id="menuList"></div></div>
 <div id="tab-social" class="card hidden"><h3>🔗 Follow & Review</h3><input id="sInsta" placeholder="Instagram Link"><input id="sWa" placeholder="WhatsApp Number"><input id="sGoogle" placeholder="Google Review Link"><button class="btn" onclick="saveSocial()">UPDATE LINKS</button><button class="btn btnR" onclick="deleteSocial()">DELETE ALL LINKS</button></div>
 <div id="tab-stamp" class="card hidden"><h3>🎁 Stamp Offer</h3><input id="stStamp" type="number" placeholder="Kitne Stamp?"><input id="stOff" placeholder="Offer"><input id="stDesc" placeholder="Desc"><input id="stExp" placeholder="Expiry"><button class="btn" onclick="addStampOffer()">+ OFFER ADD KARO</button><div id="stampList"></div></div>
-<div id="tab-qr" class="card hidden"><h3>💰 Scan QR / UPI</h3><input id="upiIn" placeholder="UPI ID"><input id="upiName" placeholder="UPI Name"><button class="btn btnG" onclick="saveUPI()">UPDATE UPI</button><button class="btn btnR" onclick="deleteUPI()">DELETE UPI</button><input id="payName" placeholder="Customer Name"><input id="payAmt" type="number" placeholder="Paisa"><input id="payChai" type="number" placeholder="Kitni Chai?"><button class="btn" onclick="addPayment()">+ PAYMENT ADD KARO</button></div>
+<div id="tab-qr" class="card hidden"><h3>💰 Scan QR / UPI</h3><input id="upiIn" placeholder="UPI ID"><input id="upiName" placeholder="UPI Name"><button class="btn btnG" onclick="saveUPI()">UPDATE UPI</button><button class="btn btnR" onclick="deleteUPI()">DELETE UPI</button><input id="payName" placeholder="Customer Name"><input id="payAmt" type="number" placeholder="Paisa"><input id="payChai" type="number" placeholder="Kitni Chai?"><input id="payUtr" placeholder="UTR Number (agar hai toh)"><button class="btn" onclick="addPayment()">+ PAYMENT ADD KARO</button></div>
 <div id="tab-reward" class="card hidden"><h3>🏆 Rewards</h3><input id="r10Off" placeholder="10 Stamp OFF"><input id="r10Exp" placeholder="Expiry"><input id="r15Off" placeholder="15 Stamp OFF"><input id="r15Exp" placeholder="Expiry"><button class="btn" onclick="saveReward()">UPDATE REWARDS</button></div>
+<div id="tab-pending" class="card hidden"><h3>⏳ Pending Payment - UTR Check Karo</h3><p class="small">Customer ne Payment kiya hai, UTR ko PhonePe me search karke check karo, fir Verify dabao.</p><div id="pendingList"></div></div>
 <div id="tab-cust" class="card hidden"><h3>👥 Customer List</h3><input id="searchIn" placeholder="Search" oninput="renderList()"><div id="custList"></div></div>
-<div id="tab-pay" class="card hidden"><h3>🧾 Payment History</h3><div id="payList"></div></div>
+<div id="tab-pay" class="card hidden"><h3>🧾 Payment History - UTR ke saath</h3><input id="searchPay" placeholder="UTR / Naam se Search" oninput="renderPayList()"><div id="payList"></div></div>
 <button class="btn btn2" onclick="logout()">LOGOUT</button>
 </div>
 <script>
+// ===== FIREBASE - SAHAZAD FOODS WALA HI =====
+const firebaseConfig = { apiKey: "AIzaSyCg-vFZSM_w7bSsf74sW_vZnEqiy9A6Eiw", authDomain: "sahazad-foods.firebaseapp.com", databaseURL: "https://sahazad-foods-default-rtdb.firebaseio.com", projectId: "sahazad-foods", storageBucket: "sahazad-foods.firebasestorage.app", messagingSenderId: "1032514899658", appId: "1:1032514899658:web:26e9dd8533f217c3d7ae33", measurementId: "G-2HL0RLD904" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const ROOT = 'one_chaye';
+
 let DEFAULT_MENU=[{id:1,name:"Kulhad Chai",price:20,type:"Chai",tag:"BEST SELLER"},{id:2,name:"Masala Chai",price:25,type:"Chai",tag:"HOT"},{id:3,name:"Adrak Elaichi Chai",price:30,type:"Chai",tag:"SPECIAL"},{id:4,name:"Kesar Chai",price:40,type:"Chai",tag:"PREMIUM"},{id:5,name:"Cold Coffee",price:60,type:"Cold",tag:"COLD"},{id:6,name:"Bun Maska",price:40,type:"Snacks",tag:"WITH CHAI"},{id:7,name:"Biscuit - 2 pc",price:15,type:"Snacks",tag:""},{id:8,name:"Vada Pav",price:25,type:"Snacks",tag:""}];
-function adminLogin(){if(document.getElementById('adminPass').value==='admin123'){document.getElementById('loginBox').classList.add('hidden');document.getElementById('adminBox').classList.remove('hidden');renderAll();}else alert('Galat Password');}
+let users={}, menuArr=[], offerArr=[], payArr=[], pendingArr=[];
+let fbBrand={}, fbNotice='', fbSocial={}, fbUpi={}, fbReward={};
+
+function adminLogin(){if(document.getElementById('adminPass').value==='admin123'){document.getElementById('loginBox').classList.add('hidden');document.getElementById('adminBox').classList.remove('hidden');startSync();}else alert('Galat Password');}
 function logout(){location.reload()}
-function getUsers(){return JSON.parse(localStorage.getItem('one_users')||'{}')}
-function getMenu(){let m=JSON.parse(localStorage.getItem('one_menu')||'null'); if(!m){m=DEFAULT_MENU; localStorage.setItem('one_menu',JSON.stringify(m));} return m;}
-function getStampOffers(){return JSON.parse(localStorage.getItem('one_stampOffers')||'[{"stamps":10,"off":"20% OFF","desc":"Get 20% OFF on your 10th Bill","exp":"24 Oct"},{"stamps":15,"off":"50% OFF","desc":"Get 50% OFF on your 15th Bill","exp":"24 Oct"}]')}
-function getPays(){return JSON.parse(localStorage.getItem('one_payments')||'[]')}
-function showTab(t,btn){['notice','brand','menu','social','stamp','qr','reward','cust','pay'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');}
+function startSync(){
+db.ref(ROOT+'/users').on('value',s=>{users=s.val()||{}; renderAll();});
+db.ref(ROOT+'/menu').on('value',s=>{menuArr=s.val()||[]; renderMenuList();});
+db.ref(ROOT+'/stampOffers').on('value',s=>{offerArr=s.val()||[]; renderStampList();});
+db.ref(ROOT+'/payments').on('value',s=>{let v=s.val()||{}; payArr=Object.values(v).sort((a,b)=>(b.ts||0)-(a.ts||0)); renderPayList(); renderAll();});
+db.ref(ROOT+'/pending').on('value',s=>{let v=s.val()||{}; pendingArr=Object.values(v).sort((a,b)=>(b.ts||0)-(a.ts||0)); renderPendingList(); renderAll();});
+db.ref(ROOT+'/notice').on('value',s=>{fbNotice=s.val()||''; document.getElementById('noticeIn').value=fbNotice;});
+db.ref(ROOT+'/brand').on('value',s=>{fbBrand=s.val()||{}; document.getElementById('brandName').value=fbBrand.name||'ONE CHAYE'; document.getElementById('brandTag').value=fbBrand.tag||''; document.getElementById('brandCity').value=fbBrand.city||'Nagpur'; if(fbBrand.logoImg) document.getElementById('logoPreview').innerHTML='<img src="'+fbBrand.logoImg+'">'; else document.getElementById('logoPreview').innerHTML=fbBrand.logo||'☕';});
+db.ref(ROOT+'/social').on('value',s=>{fbSocial=s.val()||{}; document.getElementById('sInsta').value=fbSocial.insta||''; document.getElementById('sWa').value=fbSocial.wa||''; document.getElementById('sGoogle').value=fbSocial.google||'';});
+db.ref(ROOT+'/upi').on('value',s=>{fbUpi=s.val()||{}; document.getElementById('upiIn').value=fbUpi.id||''; document.getElementById('upiName').value=fbUpi.name||'';});
+db.ref(ROOT+'/reward').on('value',s=>{fbReward=s.val()||{}; document.getElementById('r10Off').value=fbReward.r10||''; document.getElementById('r10Exp').value=fbReward.r10Exp||''; document.getElementById('r15Off').value=fbReward.r15||''; document.getElementById('r15Exp').value=fbReward.r15Exp||'';});
+}
+function showTab(t,btn){['notice','brand','menu','social','stamp','qr','reward','pending','cust','pay'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active');}
 function renderAll(){
-let users=getUsers(); let arr=Object.values(users);
+let arr=Object.values(users);
 let totalStamp=arr.reduce((s,u)=>s+(u.total||0),0);
-let pays=getPays();
-document.getElementById('tCust').innerText=arr.length; document.getElementById('tStamp').innerText=totalStamp; document.getElementById('tPay').innerText=pays.length;
+document.getElementById('tCust').innerText=arr.length; document.getElementById('tStamp').innerText=totalStamp; document.getElementById('tPay').innerText=payArr.length;
 let today=new Date().toLocaleDateString('en-IN'); document.getElementById('todayDate').innerText=today;
 let todayCust=arr.filter(u=>{let d=new Date(u.created||Date.now()); return d.toLocaleDateString('en-IN')===today}).length;
-let todayPays=pays.filter(p=>{let d=new Date(p.ts||Date.now()); return d.toLocaleDateString('en-IN')===today});
+let todayPays=payArr.filter(p=>{let d=new Date(p.ts||Date.now()); return d.toLocaleDateString('en-IN')===today});
 document.getElementById('todayCust').innerText=todayCust; document.getElementById('todayPay').innerText='₹'+todayPays.reduce((s,p)=>s+(p.amt||0),0); document.getElementById('todayStamp').innerText=todayPays.reduce((s,p)=>s+(p.stamp||0),0);
-document.getElementById('noticeIn').value=localStorage.getItem('one_notice')||'ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026';
-let brand=JSON.parse(localStorage.getItem('one_brand')||'{"name":"ONE CHAYE","logo":"☕","tag":"Ek Chaye, Ek Stamp, Ek Free Chai • Nagpur","city":"Nagpur","logoImg":""}');
-document.getElementById('brandName').value=brand.name; document.getElementById('brandTag').value=brand.tag; document.getElementById('brandCity').value=brand.city;
-if(brand.logoImg) document.getElementById('logoPreview').innerHTML='<img src="'+brand.logoImg+'">'; else document.getElementById('logoPreview').innerHTML=brand.logo||'☕';
-let soc=JSON.parse(localStorage.getItem('one_social')||'{"insta":"https://www.instagram.com/mohd_sahazad_official","wa":"6260483922","google":"https://www.google.com/maps/search/One+Chaye+Nagpur"}');
-document.getElementById('sInsta').value=soc.insta; document.getElementById('sWa').value=soc.wa; document.getElementById('sGoogle').value=soc.google;
-let upi=JSON.parse(localStorage.getItem('one_upi')||'{"id":"6260483922@upi","name":"One Chaye"}');
-document.getElementById('upiIn').value=upi.id; document.getElementById('upiName').value=upi.name;
-let rew=JSON.parse(localStorage.getItem('one_reward')||'{"r10":"20% OFF","r10Exp":"24 Oct","r15":"50% OFF","r15Exp":"24 Oct"}');
-document.getElementById('r10Off').value=rew.r10; document.getElementById('r10Exp').value=rew.r10Exp; document.getElementById('r15Off').value=rew.r15; document.getElementById('r15Exp').value=rew.r15Exp;
-renderMenuList(); renderStampList(); renderList(); renderPayList();
+renderList();
 }
-// LOGO PHOTO UPLOAD - YOUTUBE JAISA Ok
+// LOGO PHOTO - CHHOTA KARKE SAVE, ERROR NAHI AAYEGA
 function uploadLogo(e){
 let f=e.target.files[0]; if(!f) return;
 let r=new FileReader();
 r.onload=()=>{
-let brand=JSON.parse(localStorage.getItem('one_brand')||'{}');
-brand.logoImg=r.result; brand.logo='';
-localStorage.setItem('one_brand',JSON.stringify(brand));
-document.getElementById('logoPreview').innerHTML='<img src="'+r.result+'">';
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement('canvas'); c.width=300; c.height=300; let ctx=c.getContext('2d'); let s=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);
+let small=c.toDataURL('image/jpeg',0.7);
+db.ref(ROOT+'/brand').update({logoImg:small,logo:''});
+document.getElementById('logoPreview').innerHTML='<img src="'+small+'">';
 alert('Logo Photo Lag Gaya! Website me bhi wahi dikhega.');
+};
+img.src=r.result;
 };
 r.readAsDataURL(f);
 }
-function deleteLogo(){
-let brand=JSON.parse(localStorage.getItem('one_brand')||'{}');
-brand.logoImg=''; brand.logo='☕';
-localStorage.setItem('one_brand',JSON.stringify(brand));
-document.getElementById('logoPreview').innerHTML='☕';
-alert('Logo Photo Hata Diya, Emoji Wapas Aa Gaya.');
+function deleteLogo(){db.ref(ROOT+'/brand').update({logoImg:'',logo:'☕'}); document.getElementById('logoPreview').innerHTML='☕'; alert('Logo Photo Hata Diya, Emoji Wapas Aa Gaya.');}
+function saveNotice(){db.ref(ROOT+'/notice').set(document.getElementById('noticeIn').value); alert('Notice Update Ho Gaya!');}
+function saveBrand(){db.ref(ROOT+'/brand').update({name:document.getElementById('brandName').value,tag:document.getElementById('brandTag').value,city:document.getElementById('brandCity').value}); alert('Brand Update Ho Gaya!');}
+function renderMenuList(){document.getElementById('menuList').innerHTML=menuArr.map((x,i)=>'<div class="cust"><b>'+x.name+' - ₹'+x.price+'</b><p>Type: '+x.type+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateMenu('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delMenu('+i+')">DELETE</button></div>').join('');}
+function addMenu(){let n=document.getElementById('mName').value.trim(),p=document.getElementById('mPrice').value; if(!n||!p) return alert('Naam aur Price bharo'); menuArr.push({id:Date.now(),name:n,price:parseInt(p),type:document.getElementById('mType').value||'Chai',tag:document.getElementById('mTag').value||''}); db.ref(ROOT+'/menu').set(menuArr);}
+function delMenu(i){menuArr.splice(i,1); db.ref(ROOT+'/menu').set(menuArr);}
+function updateMenu(i){let it=menuArr[i]; let nn=prompt('Naam Update karo',it.name); if(nn===null) return; let pp=prompt('Price Update karo',it.price); it.name=nn; it.price=parseInt(pp||it.price); db.ref(ROOT+'/menu').set(menuArr);}
+function saveSocial(){db.ref(ROOT+'/social').set({insta:document.getElementById('sInsta').value,wa:document.getElementById('sWa').value,google:document.getElementById('sGoogle').value}); alert('Links Update Ho Gaye!');}
+function deleteSocial(){db.ref(ROOT+'/social').remove();}
+function renderStampList(){document.getElementById('stampList').innerHTML=offerArr.map((x,i)=>'<div class="cust"><b>'+x.stamps+' Stamp = '+x.off+'</b><p>'+x.desc+'<br>Expiry: '+x.exp+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateStamp('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delStamp('+i+')">DELETE</button></div>').join('');}
+function addStampOffer(){let s=document.getElementById('stStamp').value, o=document.getElementById('stOff').value; if(!s||!o) return alert('Stamp aur Offer bharo'); offerArr.push({stamps:parseInt(s),off:o,desc:document.getElementById('stDesc').value||'',exp:document.getElementById('stExp').value||''}); db.ref(ROOT+'/stampOffers').set(offerArr);}
+function updateStamp(i){let x=offerArr[i]; let o=prompt('Offer Update karo',x.off); if(o===null) return; x.off=o; db.ref(ROOT+'/stampOffers').set(offerArr);}
+function delStamp(i){offerArr.splice(i,1); db.ref(ROOT+'/stampOffers').set(offerArr);}
+function saveUPI(){db.ref(ROOT+'/upi').set({id:document.getElementById('upiIn').value,name:document.getElementById('upiName').value}); alert('UPI Update Ho Gaya!');}
+function deleteUPI(){db.ref(ROOT+'/upi').remove();}
+// PAYMENT + UTR + STAMP SELECT KE SAATH
+function addPayment(){
+let n=document.getElementById('payName').value.trim(), amt=document.getElementById('payAmt').value, utr=document.getElementById('payUtr').value.trim();
+if(!n||!amt) return alert('Naam aur Paisa bharo');
+let k=db.ref(ROOT+'/payments').push().key;
+db.ref(ROOT+'/payments/'+k).set({name:n,amt:parseInt(amt),chai:1,stamp:Math.floor(parseInt(amt)/50),utr:utr||'-',date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
+alert('Payment Add Ho Gaya - UTR ke saath');
 }
-function saveNotice(){localStorage.setItem('one_notice',document.getElementById('noticeIn').value); alert('Notice Update Ho Gaya!');}
-function saveBrand(){let old=JSON.parse(localStorage.getItem('one_brand')||'{}'); localStorage.setItem('one_brand',JSON.stringify({name:document.getElementById('brandName').value,logo:old.logo||'☕',logoImg:old.logoImg||'',tag:document.getElementById('brandTag').value,city:document.getElementById('brandCity').value})); alert('Brand Update Ho Gaya!');}
-function renderMenuList(){let m=getMenu(); document.getElementById('menuList').innerHTML=m.map(x=>'<div class="cust"><b>'+x.name+' - ₹'+x.price+'</b><p>Type: '+x.type+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateMenu('+x.id+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delMenu('+x.id+')">DELETE</button></div>').join('');}
-function addMenu(){let n=document.getElementById('mName').value.trim(),p=document.getElementById('mPrice').value; if(!n||!p) return alert('Naam aur Price bharo'); let m=getMenu(); m.push({id:Date.now(),name:n,price:parseInt(p),type:document.getElementById('mType').value||'Chai',tag:document.getElementById('mTag').value||''}); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
-function delMenu(id){let m=getMenu().filter(x=>x.id!==id); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
-function updateMenu(id){let m=getMenu(); let it=m.find(x=>x.id===id); let nn=prompt('Naam Update karo',it.name); if(nn===null) return; let pp=prompt('Price Update karo',it.price); it.name=nn; it.price=parseInt(pp||it.price); localStorage.setItem('one_menu',JSON.stringify(m)); renderMenuList();}
-function saveSocial(){localStorage.setItem('one_social',JSON.stringify({insta:document.getElementById('sInsta').value,wa:document.getElementById('sWa').value,google:document.getElementById('sGoogle').value})); alert('Links Update Ho Gaye!');}
-function deleteSocial(){localStorage.removeItem('one_social'); renderAll();}
-function renderStampList(){let a=getStampOffers(); document.getElementById('stampList').innerHTML=a.map((x,i)=>'<div class="cust"><b>'+x.stamps+' Stamp = '+x.off+'</b><p>'+x.desc+'<br>Expiry: '+x.exp+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateStamp('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delStamp('+i+')">DELETE</button></div>').join('');}
-function addStampOffer(){let s=document.getElementById('stStamp').value, o=document.getElementById('stOff').value; if(!s||!o) return alert('Stamp aur Offer bharo'); let a=getStampOffers(); a.push({stamps:parseInt(s),off:o,desc:document.getElementById('stDesc').value||'',exp:document.getElementById('stExp').value||''}); localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
-function updateStamp(i){let a=getStampOffers(); let x=a[i]; let o=prompt('Offer Update karo',x.off); if(o===null) return; x.off=o; localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
-function delStamp(i){let a=getStampOffers(); a.splice(i,1); localStorage.setItem('one_stampOffers',JSON.stringify(a)); renderStampList();}
-function saveUPI(){localStorage.setItem('one_upi',JSON.stringify({id:document.getElementById('upiIn').value,name:document.getElementById('upiName').value})); alert('UPI Update Ho Gaya!');}
-function deleteUPI(){localStorage.removeItem('one_upi');}
-function addPayment(){let n=document.getElementById('payName').value.trim(), amt=document.getElementById('payAmt').value; if(!n||!amt) return alert('Naam aur Paisa bharo'); let pays=getPays(); pays.unshift({name:n,amt:parseInt(amt),chai:1,stamp:Math.floor(parseInt(amt)/50),date:new Date().toLocaleString('en-IN'),ts:Date.now()}); localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList(); renderAll();}
-function renderPayList(){let pays=getPays(); document.getElementById('payList').innerHTML=pays.length?pays.map((p,i)=>'<div class="cust"><b>'+p.name+' - ₹'+p.amt+'</b><p>Stamp: '+p.stamp+'<br>'+p.date+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updatePay('+i+')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delPay('+i+')">DELETE</button></div>').join(''):'<p class="small">Koi payment nahi</p>';}
-function updatePay(i){let pays=getPays(); let p=pays[i]; let nn=prompt('Naam Update karo',p.name); if(nn===null) return; p.name=nn; localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList();}
-function delPay(i){let pays=getPays(); pays.splice(i,1); localStorage.setItem('one_payments',JSON.stringify(pays)); renderPayList();}
-function saveReward(){localStorage.setItem('one_reward',JSON.stringify({r10:document.getElementById('r10Off').value,r10Exp:document.getElementById('r10Exp').value,r15:document.getElementById('r15Off').value,r15Exp:document.getElementById('r15Exp').value})); alert('Rewards Update Ho Gaye!');}
-function renderList(){let users=getUsers(); let arr=Object.values(users); let q=(document.getElementById('searchIn')?.value||'').toLowerCase(); if(q) arr=arr.filter(u=>(u.name+' '+u.mob).toLowerCase().includes(q)); document.getElementById('custList').innerHTML=arr.map(u=>'<div class="cust"><b>'+u.name+' • '+u.id+'</b><p>Mobile: '+u.mob+'<br>Stamp: '+(u.total||0)+'</p><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateCust(\''+u.mob+'\')">UPDATE</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delCust(\''+u.mob+'\')">DELETE</button></div>').join('');}
-function updateCust(mob){let users=getUsers(); let u=users[mob]; let nn=prompt('Naam Update karo',u.name); if(nn===null) return; u.name=nn; localStorage.setItem('one_users',JSON.stringify(users)); renderList();}
-function delCust(mob){let users=getUsers(); delete users[mob]; localStorage.setItem('one_users',JSON.stringify(users)); renderAll();}
+// ===== PENDING - UTR CHECK + STAMP SELECT + VERIFY =====
+function renderPendingList(){
+let box=document.getElementById('pendingList');
+if(!pendingArr.length){box.innerHTML='<p class="small">Koi Pending Payment nahi hai</p>'; return}
+box.innerHTML=pendingArr.map(p=>'<div class="cust"><b>'+p.name+' - ₹'+p.amt+'</b><p>Mobile: '+p.mob+'<br>UTR: <b style="color:#D92B2B">'+(p.utr||'-')+'</b><br>Stamp: '+p.stamp+'<br>Date: '+p.date+'<br>Status: <b style="color:orange">PENDING</b></p><p class="small" style="text-align:left">Stamp Select Karo:</p><select id="selStamp'+p.id+'"><option value="'+p.stamp+'">'+p.stamp+' Stamp (Auto - ₹ / 50)</option><option value="1">1 Stamp</option><option value="2">2 Stamp</option><option value="3">3 Stamp</option><option value="4">4 Stamp</option><option value="5">5 Stamp</option></select><button class="miniBtn" style="background:#25D366;color:#fff" onclick="verifyPending(\''+p.id+'\')">✅ VERIFY KARO - STAMP JODO</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="rejectPending(\''+p.id+'\')">❌ REJECT KARO</button></div>').join('');
+}
+function verifyPending(id){
+let p=pendingArr.find(x=>x.id===id); if(!p) return;
+let sel=parseInt(document.getElementById('selStamp'+id).value||p.stamp);
+let u=users[p.mob]; if(!u) return alert('Customer nahi mila - Pehle Customer ko Signup karwao');
+let stamps=u.stamps||{};
+for(let k=0;k<sel;k++){stamps[Date.now()+'-'+k+'-'+Math.random()]=1;}
+let total=Object.keys(stamps).length;
+db.ref(ROOT+'/users/'+p.mob+'/stamps').set(stamps);
+db.ref(ROOT+'/users/'+p.mob+'/total').set(total);
+let k=db.ref(ROOT+'/payments').push().key;
+db.ref(ROOT+'/payments/'+k).set({name:p.name,mob:p.mob,amt:p.amt,stamp:sel,utr:p.utr||'-',date:p.date,ts:Date.now(),status:'VERIFIED'});
+db.ref(ROOT+'/pending/'+id).remove();
+alert('Verify Ho Gaya! '+sel+' Stamp Jud Gaya - '+p.name+' - UTR: '+(p.utr||'-'));
+}
+function rejectPending(id){if(!confirm('Reject kar du? Stamp nahi lagega.')) return; db.ref(ROOT+'/pending/'+id).remove();}
+function renderPayList(){
+let q=(document.getElementById('searchPay')?.value||'').toLowerCase();
+let list=payArr; if(q) list=list.filter(p=>((p.name||'')+' '+(p.utr||'')+' '+(p.mob||'')).toLowerCase().includes(q));
+document.getElementById('payList').innerHTML=list.length?list.map(p=>'<div class="cust"><b>'+p.name+' - ₹'+p.amt+'</b><p>UTR: <b style="color:#D92B2B">'+(p.utr||'-')+'</b><br>Stamp: '+p.stamp+'<br>'+p.date+'<br>Status: VERIFIED</p><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delPayByTs('+p.ts+')">DELETE</button></div>').join(''):'<p class="small">Koi payment nahi</p>';
+}
+function delPayByTs(ts){if(!confirm('Delete kar du?')) return; db.ref(ROOT+'/payments').once('value',s=>{let v=s.val()||{}; for(let k in v){if(v[k].ts===ts) db.ref(ROOT+'/payments/'+k).remove();}});}
+function saveReward(){db.ref(ROOT+'/reward').set({r10:document.getElementById('r10Off').value,r10Exp:document.getElementById('r10Exp').value,r15:document.getElementById('r15Off').value,r15Exp:document.getElementById('r15Exp').value}); alert('Rewards Update Ho Gaye!');}
+function renderList(){let arr=Object.values(users); let q=(document.getElementById('searchIn')?.value||'').toLowerCase(); if(q) arr=arr.filter(u=>(u.name+' '+u.mob).toLowerCase().includes(q)); document.getElementById('custList').innerHTML=arr.map(u=>'<div class="cust"><b>'+u.name+' • '+u.id+'</b><p>Mobile: '+u.mob+'<br>Stamp: '+(u.total||0)+'</p><label class="small" style="text-align:left">Stamp Jodo:</label><select id="addStamp'+u.mob+'"><option value="1">+1 Stamp</option><option value="2">+2 Stamp</option><option value="3">+3 Stamp</option><option value="5">+5 Stamp</option></select><button class="miniBtn" style="background:#25D366;color:#fff" onclick="addStampToCust(\''+u.mob+'\')">+ STAMP JODO</button><button class="miniBtn" style="background:#FFF0DE;color:#FF6B00" onclick="updateCust(\''+u.mob+'\')">UPDATE NAAM</button><button class="miniBtn" style="background:#ffe5e5;color:red" onclick="delCust(\''+u.mob+'\')">DELETE</button></div>').join('');}
+function addStampToCust(mob){let sel=parseInt(document.getElementById('addStamp'+mob).value||1); let u=users[mob]; let stamps=u.stamps||{}; for(let k=0;k<sel;k++){stamps[Date.now()+'-'+k+'-'+Math.random()]=1;} db.ref(ROOT+'/users/'+mob+'/stamps').set(stamps); db.ref(ROOT+'/users/'+mob+'/total').set(Object.keys(stamps).length); alert(sel+' Stamp Jud Gaya - '+u.name);}
+function updateCust(mob){let u=users[mob]; let nn=prompt('Naam Update karo',u.name); if(nn===null) return; db.ref(ROOT+'/users/'+mob+'/name').set(nn);}
+function delCust(mob){if(!confirm('Delete kar du?')) return; db.ref(ROOT+'/users/'+mob).remove();}
 </script>
 </body>
 </html>

@@ -187,27 +187,39 @@ if(!cur) {alert('Pehle Login karo'); return false;}
 if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
 pendingAmt=amt; localStorage.setItem('one_pending_amt',amt); return true;
 }
+
 function verifyPayment(){
-let u=users[cur]; if(!u) return alert('Pehle Login karo');
+alert('1. Verify Dab Gaya');
+let u=users[cur];
+alert('2. User Mila: '+(u?u.name:'NAHI MILA - cur='+cur));
+if(!u){alert('Pehle Login karo'); return;}
 let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0')||parseInt(localStorage.getItem('one_pending_amt')||'0');
-if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega. Amount dobara dalo.');
+alert('3. Amount Mila: ₹'+amt);
+if(amt<50){alert('Amount kam hai'); return;}
 let utr=document.getElementById('utrIn')?document.getElementById('utrIn').value.trim():'';
-if(utr.length<10) return alert('UTR Number dalo, bina UTR ke Verify nahi hoga. Payment History me dekho.');
+alert('4. UTR Mila: '+utr);
+if(utr.length<10){alert('UTR chhota hai'); return;}
 let stamps=Math.floor(amt/50);
+alert('5. Stamp Banega: '+stamps);
 let base=todayKey();
 for(let i=0;i<stamps;i++){ let key=safeKey(base,i); u.stamps[key]=1; }
 u.total=Object.keys(u.stamps).length;
+alert('6. Firebase me User Save ho raha hai...');
 db.ref(ROOT+'/users/'+cur).set(u).then(()=>{
+alert('7. User Save Ho Gaya - Ab Payment Save ho raha hai');
 let pk=db.ref(ROOT+'/payments').push().key;
 return db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
 }).then(()=>{
+alert('8. Payment Save Ho Gaya - Ab Pending Save ho raha hai');
 let pendKey=db.ref(ROOT+'/pending').push().key;
 return db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'});
 }).then(()=>{
-document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍 For Visiting Here</h3><p>₹'+amt+' Payment Verify Ho Gaya!<br>UTR: '+utr+'<br>'+stamps+' Stamp Add Ho Gaye!<br>Total Stamp: '+u.total+'</p></div>';
+alert('9. HO GAYA! Sab Save Ho Gaya!');
+document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍</h3><p>₹'+amt+' Verify Ho Gaya!<br>'+stamps+' Stamp Mil Gaya!</p></div>';
 document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; localStorage.removeItem('one_pending_amt'); calcStamp(); renderAll();
-}).catch((e)=>{alert('Firebase Error: '+e.message);});
+}).catch((e)=>{alert('ERROR STEP ME: '+e.message);});
 }
+  
 function stampHTML(total){
 let h='';
 for(let i=1;i<=15;i++){

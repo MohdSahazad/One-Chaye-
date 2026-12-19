@@ -61,7 +61,6 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 </style>
 </head>
 <body>
-  <button onclick="testFirebase()" style="background:red;color:#fff;padding:10px;width:100%;font-weight:800">🔴 TEST - FIREBASE CHECK KARO</button>
 <div class="topbar"><button class="menuBtn" onclick="openMenu()">☰ MENU</button><b id="brandTop">ONE CHAYE</b><small id="topUser" style="background:#FF6B00;padding:4px 8px;border-radius:20px;font-size:11px">Guest</small></div>
 <div class="notice"><span id="noticeTxt">📢 ONE CHAYE • Har 1 Chai = 1 Stamp • 10 Stamp = 20% OFF • 15 Stamp = 50% OFF • Valid till 15 Dec, 2026 ☕</span></div>
 <div class="wrap">
@@ -79,19 +78,13 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-to
 <div class="card"><h3>🔗 Follow & Review</h3><div class="follow"><a id="linkInsta" href="https://www.instagram.com/mohd_sahazad_official" target="_blank">📸<br>Instagram</a><a id="linkWa" href="https://wa.me/916260483922" target="_blank">💬<br>WhatsApp<br><small id="waTxt">6260483922</small></a></div><a id="linkGoogle" href="https://www.google.com/maps/search/One+Chaye+Nagpur" target="_blank" style="display:block;text-align:center;background:#FF6B00;color:#fff;padding:12px;border-radius:10px;text-decoration:none;margin-top:10px;font-weight:800">⭐ Google pe Review Do - WAITING</a></div>
 </div>
 <div id="page-stamps" class="hidden"><div class="card"><h3>📅 Pure Year - Stamp Card</h3><p class="small" style="text-align:left" id="stampPageInfo">Total: 0</p><div id="yearBox"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="stampCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
-<div id="page-scanner" class="hidden"><div class="card"><h3>📷 Scan QR</h3><div class="qrBox"><h3>💰 Payment QR - UPI</h3><img id="payQR" src=""><p class="small">Pehle paisa dalo, fir Payment App kholo.<br>Payment karne ke baad hi stamp milega.</p><p class="small" id="upiTxt" style="color:red">UPI ID - WAITING</p></div><div style="margin-top:14px"><h3>💰 Kitna Payment Karna Hai?</h3><input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()"><p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p><a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a><input id="utrIn" placeholder="UTR Number dalo - Payment ke baad milta hai (12 ank)" maxlength="12" type="tel"><p class="small">PhonePe / Google Pay me Payment History me UTR likha hota hai, wahi dalo. Bina UTR ke Stamp nahi milega.</p><button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - VERIFY KARO</button><p class="small">Payment App me payment karke wapas aao, UTR dalo, fir Verify dabao.<br>₹50 se kam pe stamp nahi milega.</p></div><div id="scanResult"></div></div></div>
+<div id="page-scanner" class="hidden"><div class="card"><h3>📷 Scan QR</h3><div class="qrBox"><h3>💰 Payment QR - UPI</h3><img id="payQR" src=""><p class="small">Pehle paisa dalo, fir Payment App kholo.<br>Payment karne ke baad hi stamp milega.</p><p class="small" id="upiTxt" style="color:red">UPI ID - WAITING</p></div><div style="margin-top:14px"><h3>💰 Kitna Payment Karna Hai?</h3><input id="payAmtIn" type="number" placeholder="Amount dalo - Jaise 50, 100, 150" oninput="calcStamp()"><p class="small" id="calcTxt" style="color:#FF6B00;font-weight:700">₹50 = 1 Stamp • ₹100 = 2 Stamp • ₹150 = 3 Stamp</p><a id="upiLink" href="upi://pay?pa=6260483922@upi&pn=One%20Chaye&cu=INR" onclick="return checkAmt()" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px;text-align:center">📷 PAYMENT APP KHOLO - <span id="payAmtTxt">₹0</span></a><input id="utrIn" placeholder="UTR Number dalo - Payment ke baad milta hai (12 ank)" maxlength="12" type="tel"><p class="small">PhonePe / Google Pay me Payment History me UTR likha hota hai, wahi dalo. Bina UTR ke Stamp nahi milega.</p><button class="btn btn2" onclick="verifyPayment()">✅ PAYMENT HO GAYA HAI - PENDING ME BHEJO</button><p class="small">Payment App me payment karke wapas aao, UTR dalo, fir Pending me bhejo.<br>Stamp Admin Verify ke baad milega. ₹50 se kam pe stamp nahi milega.</p></div><div id="scanResult"></div></div></div>
 <div id="page-rewards" class="hidden"><div class="card"><h3>🎁 Rewards</h3><p class="small" style="text-align:left" id="rewardInfo">Total Stamp: 0</p><div id="rewardCardsPage"></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="rewardCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
 <div id="page-profile" class="hidden"><div class="card center"><div class="dp" id="dpBox" onclick="document.getElementById('dpIn').click()">👤</div><input type="file" id="dpIn" accept="image/*" class="hidden" onchange="uploadDP(event)"><p class="small" style="color:#FF6B00">DP Badlo - Click Karo</p><h3 id="pName" style="margin-top:10px">Guest</h3><p class="small">User ID: <b id="pId" style="color:#FF6B00">-</b><br>Mobile: <span id="pMob">-</span></p><button class="btn btn2" onclick="logout()">LOGOUT</button></div><div class="card"><h3>💰 Payment & Stamp Details</h3><div class="profileRow"><span>Customer Name</span><b id="payName">-</b></div><div class="profileRow"><span>Payment Name</span><b id="payUPIName">One Chaye</b></div><div class="profileRow"><span>Stamp Offer</span><b id="payOffer">10 Stamp = 20% OFF</b></div><div class="profileRow"><span>Total Stamp</span><b id="payTotal">0</b></div><div class="profileRow"><span>Next Offer Se Door</span><b id="payAway">10 door</b></div><div class="congrats"><b>🎉 Congratulations 🎉</b><p id="profileCongratsTxt">You're 10 stamps away from Get 20% OFF on your 10th Bill (Valid till 15 Dec, 2026)</p></div></div></div>
 </div>
 <div id="menuPopup" class="popup hidden" onclick="if(event.target==this)closeMenu()"><div class="popupBox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>📋 One Chaye Menu</h2><button onclick="closeMenu()" style="border:0;background:#eee;width:32px;height:32px;border-radius:50%;font-size:18px">✕</button></div><div class="filter" id="filterBox"></div><div id="menuList"></div><p class="small">Menu Data - Admin se manage hota hai.</p></div></div>
 <div class="bottom"><button class="active" onclick="showPage('home',this)"><div>🏠</div>Home</button><button onclick="showPage('stamps',this)"><div>☕</div>Stamps</button><button onclick="showPage('scanner',this)"><div>📷</div>Scan QR</button><button onclick="showPage('rewards',this)"><div>🎁</div>Rewards</button><button onclick="showPage('profile',this)"><div>👤</div>Profile</button></div>
 <script>
-  function testFirebase(){
-alert('Test Dab Gaya...');
-db.ref(ROOT+'/test').set({time:Date.now(),msg:'Test Ho Gaya'})
-.then(()=>{alert('FIREBASE KAAM KAR RAHA HAI ✅ - Ab Verify bhi chalega');})
-.catch((e)=>{alert('FIREBASE ERROR: '+e.message);});
-  }
 const firebaseConfig = { apiKey: "AIzaSyCg-vFZSM_w7bSsf74sW_vZnEqiy9A6Eiw", authDomain: "sahazad-foods.firebaseapp.com", databaseURL: "https://sahazad-foods-default-rtdb.firebaseio.com", projectId: "sahazad-foods", storageBucket: "sahazad-foods.firebasestorage.app", messagingSenderId: "1032514899658", appId: "1:1032514899658:web:26e9dd8533f217c3d7ae33", measurementId: "G-2HL0RLD904" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
@@ -187,40 +180,19 @@ if(!cur) {alert('Pehle Login karo'); return false;}
 if(amt<50){alert('₹50 ya usse zyada dalo, tabhi stamp milega.'); return false;}
 pendingAmt=amt; localStorage.setItem('one_pending_amt',amt); return true;
 }
-
 function verifyPayment(){
-alert('1. Verify Dab Gaya');
-let u=users[cur];
-alert('2. User Mila: '+(u?u.name:'NAHI MILA - cur='+cur));
-if(!u){alert('Pehle Login karo'); return;}
+let u=users[cur]; if(!u) return alert('Pehle Login karo');
 let amt=pendingAmt||parseInt(document.getElementById('payAmtIn').value||'0')||parseInt(localStorage.getItem('one_pending_amt')||'0');
-alert('3. Amount Mila: ₹'+amt);
-if(amt<50){alert('Amount kam hai'); return;}
+if(amt<50) return alert('₹50 ya usse zyada payment karo, tabhi stamp milega. Amount dobara dalo.');
 let utr=document.getElementById('utrIn')?document.getElementById('utrIn').value.trim():'';
-alert('4. UTR Mila: '+utr);
-if(utr.length<10){alert('UTR chhota hai'); return;}
+if(utr.length<10) return alert('UTR Number dalo, bina UTR ke Verify nahi hoga. Payment History me dekho.');
 let stamps=Math.floor(amt/50);
-alert('5. Stamp Banega: '+stamps);
-let base=todayKey();
-  if(!u.stamps) u.stamps={};
-for(let i=0;i<stamps;i++){ let key=safeKey(base,i); u.stamps[key]=1; }
-u.total=Object.keys(u.stamps).length;
-alert('6. Firebase me User Save ho raha hai...');
-db.ref(ROOT+'/users/'+cur).set(u).then(()=>{
-alert('7. User Save Ho Gaya - Ab Payment Save ho raha hai');
-let pk=db.ref(ROOT+'/payments').push().key;
-return db.ref(ROOT+'/payments/'+pk).set({name:u.name,mob:u.mob,amt:amt,chai:stamps,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'VERIFIED'});
-}).then(()=>{
-alert('8. Payment Save Ho Gaya - Ab Pending Save ho raha hai');
 let pendKey=db.ref(ROOT+'/pending').push().key;
-return db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'});
-}).then(()=>{
-alert('9. HO GAYA! Sab Save Ho Gaya!');
-document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">✅</div><h3>Thanks 👍</h3><p>₹'+amt+' Verify Ho Gaya!<br>'+stamps+' Stamp Mil Gaya!</p></div>';
-document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; localStorage.removeItem('one_pending_amt'); calcStamp(); renderAll();
-}).catch((e)=>{alert('ERROR STEP ME: '+e.message);});
+db.ref(ROOT+'/pending/'+pendKey).set({id:pendKey,mob:u.mob,name:u.name,amt:amt,stamp:stamps,utr:utr,date:new Date().toLocaleString('en-IN'),ts:Date.now(),status:'PENDING'}).then(()=>{
+document.getElementById('scanResult').innerHTML='<div class="success"><div class="tick">⏳</div><h3>Payment Pending Hai</h3><p>₹'+amt+' Pending me gaya hai.<br>UTR: '+utr+'<br>'+stamps+' Stamp Admin Verify ke baad milega.<br>Status: PENDING</p></div>';
+document.getElementById('payAmtIn').value=''; if(document.getElementById('utrIn')) document.getElementById('utrIn').value=''; pendingAmt=0; localStorage.removeItem('one_pending_amt'); calcStamp();
+}).catch((e)=>{alert('Firebase Error: '+e.message);});
 }
-  
 function stampHTML(total){
 let h='';
 for(let i=1;i<=15;i++){
